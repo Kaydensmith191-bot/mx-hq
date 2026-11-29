@@ -2,7 +2,7 @@
 <html lang="en-GB" data-skin="lab">
 <head>
 <meta charset="utf-8">
-<script>window.MXBUILD='20261129144012'</script>
+<script>window.MXBUILD='20261129153253'</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MX HQ</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -572,7 +572,7 @@ function testSess(which){
   if(which==='t1')return {id:'pm',time:'17:45',title:'Test: squat, core, grip, calves',code:'TEST',tier:'KEY',mins:75,warm:WARM(),steps:['Back squat: 5 at 40 kg, 3 at 60 kg, then add 5–10 kg sets of 3 until it is hard but clean. Log the best set of 3','Dead hang: one max hold','Side plank: max hold each side, log the weaker','Strict hanging leg raise: max reps','Single-leg calf raise off a step: max reps each leg, log the weaker'],tests:[['squat','Back squat best set of 3 (kg)'],['hang','Dead hang (s)'],['plank','Side plank, weaker side (s)'],['hlr','Hanging leg raises (reps)'],['calf','Calf raises, weaker leg (reps)']]};
   if(which==='t2')return {id:'pm',time:'17:45',title:'Test: trap-bar + 10-minute chin-ups',code:'TEST',tier:'KEY',mins:60,warm:WARM(),steps:['Trap-bar deadlift: ramp in sets of 3 to a hard, clean set of 3','Rest 10 min','Chin-ups: as many as possible in 10 minutes. Overhand grip, wider than shoulders, dead hang start, rest when needed'],tests:[['trap','Trap-bar best set of 3 (kg)'],['chin','Chin-ups in 10 min']]};
 }
-const EQ={bike:['Wattbike or spin bike','85–95 rpm, seated'],air:['Air bike (Assault or Echo)','Arms and legs together. No air bike: Wattbike'],row:['Rower','Damper 5. 18–22 strokes a minute easy, 24–28 for hard blocks'],tread:['Treadmill incline walk','8–10% incline, 5.5–6.5 km/h. Raise the incline to lift HR, never run'],road:['Road bike outdoors','Or the Wattbike indoors if it is wet or dark'],bwcirc:['At home or in the garden','Bike or a run for the warm-up and the last 4 minutes'],bwbike:['Bike: road or turbo trainer','Intervals: a steady climb or the turbo. Easy rides: anywhere flat. Wet or dark: turbo'],mixed:['Rower + stations','See each station']};
+const EQ={bike:['Wattbike or spin bike','85–95 rpm, seated'],air:['Air bike (Assault or Echo)','Arms and legs together. No air bike: Wattbike'],row:['Rower','Damper 5. 18–22 strokes a minute easy, 24–28 for hard blocks'],tread:['Treadmill incline walk','8–10% incline, 5.5–6.5 km/h. Raise the incline to lift HR, never run'],road:['Road bike outdoors','Or the Wattbike indoors if it is wet or dark'],rainair:['Air bike','Arms and legs together. No air bike: Wattbike at the same heart rate'],rainbike:['Bike or turbo','Turbo trainer indoors, or a flat road loop if it\'s safe to ride'],bwcirc:['At home or in the garden','Bike or a run for the warm-up and the last 4 minutes'],bwbike:['Bike: road or turbo trainer','Intervals: a steady climb or the turbo. Easy rides: anywhere flat. Wet or dark: turbo'],mixed:['Rower + stations','See each station']};
 const equip=(k,w)=>isBW()?(k==='circ'?'bwcirc':k==='long'?'road':'bwbike'):({z2:w===3?'tread':'bike',ap:'air',thr:'row',sim:'air',sim3:'air',short:'air',circ:'mixed',long:'road',recov:'bike'}[k]||null);
 function plan(s){let r=plan0(s);const w=dow(s);if(r.track&&S.days&&S.days[s]&&S.days[s].swap==='gym')r={...r,type:'gym',track:null,swapped:r.title,title:'Rained off: gym engine session',am:null,pm:rainSess(r.track.kind,r.c.mode,s)};if(isBW()&&r.title)r={...r,title:r.title.replace(/Strength/g,'Bodyweight').replace(/heavy /g,'sharp ').replace(/Zone 2 \+/,'Zone 2 ride +')};
   if(CFG&&+CFG.daily===1&&w<=4&&r.am&&r.pm&&r.c.mode!=='test'){r=(w===2||w===4)?{...r,am:null,pm:r.am,title:r.am.title||r.title}:{...r,am:null}}
@@ -756,16 +756,10 @@ const BWCORE={
 function BWDIG(m){const o=DIGDEEP(m),p2=big(m);o.rows=o.rows.map(r=>r.id==='dd1'?{...r,label:'One round = 6 stations, about 4 min',detail:'1 Burpees × '+(p2?12:10)+' · 2 Jump squats × 15 · 3 Bag carry 2 × 20 m · 4 Lateral bounds × 10 · 5 Attack-position wall sit 30 s, arms out · 6 Push-ups × '+(p2?15:12)}:r.id==='dd5'?{...r,label:'Lap 1: bike or hill sprint, 2 min all-out',fields:[['hr','Max HR']]}:r.id==='dd6'?{...r,label:'Lap 2: bike or hill sprint, 2 min all-out',fields:[['hr','Max HR']]}:r.id==='dd7'?{...r,detail:r.detail.replace("Total rounds + both laps' cals",'Total rounds'),fields:[['tot','Total rounds']]}:r);return o}
 
 /* ---------- plan B for riding days: if the track's shut, this replaces the ride ---------- */
-function rainSess(kind,m,s){const bw=isBW(),dl=m==='dl',sun=kind==='sun',mach=bw?'Bike or turbo':'Air bike or Wattbike',RD=x=>({...x,rounds:true,unit:'min'});
-  const motos=sun
-    ?RD(E('rn_moto','Speed motos: 30 s sprint, 90 s race pace',dl?1:3,'12','Sprints '+hr(.9,1)+', race pace '+hr(.85,.9),'6 min between motos','Each moto is 6 × (30 s sprint + 90 s race pace) on the '+mach.toLowerCase()+'. Shorter and faster than Saturday: speed, not survival.'))
-    :RD(E('rn_moto','Race motos: 4 min hard, 1 min attack hold',dl?1:2,'20','Hard '+hr(.85,.9),'8 min between motos, like the gap between races','Each moto is 4 × (4 min hard on the '+mach.toLowerCase()+' → 1 min attack-position wall sit, arms out like on the bars). Hard start, hold it, finish strong.'));
-  const starts=E('rn_start','Start sprints from standing',sun?8:5,'10 s all-out',mach,'50 s','Gate drop: explode for 3 seconds, then settle into a fast rhythm.');
-  const circ=bw?[E('rn_ws','Attack-position wall sit, arms out',3,'60 s','Bodyweight','30 s','Elbows up, breathe.'),E('rn_row','Inverted row under a table',3,'12','Bodyweight','30 s','Chest to the edge.'),E('rn_car','Backpack or bag carry',3,'60 m','Heavy bags','30 s','Relaxed grip, tall.'),E('rn_pl','Plank shoulder taps',3,'20','Bodyweight','30 s','Hips still.'),E('rn_nk','Neck, 4 directions',2,'15 s each way','Hand pressure','30 s','Slow.')]
-    :[E('rn_gs','Goblet squat, hold the bottom 2 s (attack position)',3,'12','Moderate dumbbell','30 s','Elbows up like on the bars.'),E('rn_row','Single-arm dumbbell row',3,'10 each','Moderate','30 s','No twisting.'),E('rn_car','Farmer carry',3,'40 m','Heavy dumbbells','30 s','Grip endurance for the last laps.'),E('rn_pl','Plank',3,'45 s','Bodyweight','30 s','Straight line.'),E('rn_nk','Neck, 4 directions',2,'10 each way','Band or plate','30 s','Slow, controlled.')];
-  const ex=sun?[starts,motos].concat(dl?[]:circ):[motos,starts].concat(dl?[]:circ);
-  return {id:'pm',time:'10:00',title:sun?'Rained off: speed and starts engine session':'Rained off: race-moto engine session',code:'RAIN',tier:'HARD',mins:dl?45:sun?80:85,warm:WARM(),ex,
-    steps:['Track shut? This replaces the ride: same heart rate and the same length of effort as the motos you\'d have done.','Part 1: '+(sun?'start sprints, then 3 short fast motos':'2 full race motos, then start sprints'),'Part 2: '+(dl?'skip it this week (lighter week)':'strength-endurance circuit, 3 rounds, little rest'),'Cool down 10 min easy, then stretch hips, forearms and neck'],post:[]}}
+function rainSess(kind,m,s){const dl=m==='dl',sun=kind==='sun';
+  return {id:'pm',time:'10:00',kind:'rain',sun,dl,eq:isBW()?'rainbike':'rainair',code:'RAIN',tier:'HARD',hr:hr(.85,.9),
+    title:sun?'Rained off: starts and sprint motos':'Rained off: race day in the gym',
+    mins:dl?50:sun?80:90,why:sun?'Replaces Sunday\'s riding: gate drops, short fast motos, then strength endurance for the arms and core.':'Replaces Saturday\'s riding: gate drops and two full-length motos at race heart rate, then strength endurance for the arms and core.'}}
 
 /* ---------- injury mode: tell the app what's hurt, the plan works around it in stages ---------- */
 const INJ_AREAS=[['shoulder','Shoulder'],['collarbone','Collarbone'],['arm','Elbow, wrist or hand'],['back','Back'],['ribs','Ribs'],['hip','Hip or groin'],['knee','Knee'],['ankle','Ankle or foot'],['head','Concussion']];
@@ -1843,7 +1837,7 @@ const BM=[['squat','Back squat, best set of 3 (kg)','+10% by Jan'],['trap','Trap
 
 const SKINS={pit:'Pit Board',factory:'Factory Team',lab:'Lab',blue:'Original blue'};
 /* ---------- checklist sessions ---------- */
-const SWAP={air:'Use the Wattbike at the same heart rate.',row:'Use the SkiErg, damper 5, at the same heart rate.',tread:'Use the Wattbike at the same heart rate.',bike:'Use the rower at 18–22 strokes a minute, same heart rate.',road:'Ride the Wattbike indoors at the same heart rate.'};
+const SWAP={air:'Use the Wattbike at the same heart rate.',rainair:'Use the Wattbike at the same heart rate.',rainbike:'Ride outside if it\'s safe, or run at the same heart rate.',row:'Use the SkiErg, damper 5, at the same heart rate.',tread:'Use the Wattbike at the same heart rate.',bike:'Use the rower at 18–22 strokes a minute, same heart rate.',road:'Ride the Wattbike indoors at the same heart rate.'};
 const WHY={air:'Arms and legs together, closest to riding',row:'Whole body, steady output',tread:'Easy on the legs before jumps and deadlifts',bike:'Lowest impact',road:'Long and steady, easy on the joints'};
 const fmtDur=s=>s>=60?(Math.floor(s/60)+(s%60?':'+String(s%60).padStart(2,'0'):'')+' min'):s+' s';
 const MOBD=[['Hip 90/90 switches','2 min · sit tall, rotate knees side to side slowly',120],['Couch stretch','60 s each side · squeeze the glute of the back leg',120],['Thoracic rotations on all fours','10 each side · follow your hand with your eyes',null],['Deep squat hold','2 × 45 s · heels down, elbows push knees out',90],['Wrist and forearm flexor stretch','60 s each arm · palm flat, fingers back',120],['Neck circles','5 each way · slow, no forcing',null]];
@@ -1869,6 +1863,27 @@ function blocksFor(sess){
   if(k==='short'){const n=4-am;return [{title:'Warm-up · 12 min',rows:W},{title:n+' × 2 min hard',rows:Array.from({length:n},(_,i)=>({id:'e'+(i+1),label:M('effort '+(i+1)+' of '+n+', 2 min at '+H),detail:'Then 2 min '+EZ+'. Sharp, not draining.',secs:120,fields:HRF}))},{title:'Finish',rows:[CD]}]}
   if(k==='recov')return [{title:'Easy spin · 30 min',rows:[{id:'sp',label:'Wattbike or spin bike: 30 min very easy under '+Math.round(MAXHR()*.6)+' bpm, 80–90 rpm',detail:'Lighter than Zone 2: this is blood flow, not training',secs:1800}]},{title:'Mobility on a mat · 20 min',rows:MOBD.concat([['Hip flexor lunge stretch','60 s each side · tuck the hips under',120],['Hamstring floor stretch','60 s each leg · straight knee, reach for the toes',120]]).map((x,i)=>({id:'rm'+i,label:x[0],detail:x[1],secs:x[2]}))},{title:'Foam roller + breathing · 10 min',rows:[['Quads','60 s each leg'],['Glutes','60 s each side'],['Calves','60 s each leg'],['Lats and upper back','60 s each side'],['Box breathing','3 min: in 4 s, hold 4 s, out 4 s, hold 4 s']].map((x,i)=>({id:'fr'+i,label:x[0],detail:x[1]}))}];
   if(k==='mob')return [{title:'Mobility · about 25 min',rows:MOBD.map((x,i)=>({id:'mb'+i,label:x[0],detail:x[1],secs:x[2]}))}];
+  if(k==='rain'){const am=sess.amber?1:0,dl=sess.dl,bw=isBW(),R=dl?0:3-am,B=[{title:'Warm-up · 12 min (your sighting lap)',rows:W}];
+    const gate=(n,len)=>({title:'Gate drops · '+n+' starts',rows:Array.from({length:n},(_,i)=>({id:'g'+(i+1),label:M('start '+(i+1)+' of '+n+', '+len+' s all-out from a standing start'),detail:'The gate drops: explode for the first 3 s, then hold full speed to the first turn. Then '+(60-len)+' s easy, back to the gate.',secs:60}))});
+    const EZ2='easy at '+hr(.6,.7);
+    if(!sess.sun){const n=dl?1:Math.max(1,2-am);B.push(gate(dl?3:5,10));
+      for(let m=1;m<=n;m++){B.push({title:'Moto '+m+' of '+n+' · 20 min + 2 laps (about 24 min)',rows:[
+        {id:'m'+m+'a',label:M('gate drop to the first turn, 1 min all-out, '+hr(.9,1)),detail:'Fight for the holeshot. Start hard, then settle without dropping off.',secs:60,fields:HRF},
+        {id:'m'+m+'b',label:M('minutes 1–8, race pace, '+hr(.85,.9)),detail:'Every 90 s, a 10 s surge for a pass or a corner exit, then straight back to race pace.',secs:420,fields:HRF},
+        {id:'m'+m+'c',label:M('minutes 8–14, mid-moto, '+hr(.85,.9)),detail:'Hold exactly the same output. This is where races are won and lost.',secs:360,fields:HRF},
+        {id:'m'+m+'d',label:M('minutes 14–20, arm-pump section, '+hr(.85,.9)),detail:bw?'Stand up out of the saddle for 20 s every minute, like standing on the pegs through the rough.':'Drive harder with the arms for 20 s every minute, like holding on through braking bumps.',secs:360,fields:HRF},
+        {id:'m'+m+'e',label:M('last 2 laps, 4 min, everything you\'ve got, '+hr(.9,1)),detail:'Don\'t give a place away at the end. Empty the tank.',secs:240,fields:HRF}]});
+        B.push({title:m<n?'Between motos · 10 min (back in the paddock)':'After the last moto',rows:[DROP].concat(m<n?[
+          {id:'p'+m+'a',label:M('5 min '+EZ2),detail:'Drink 500 ml with electrolytes, like between races.',secs:300},
+          {id:'p'+m+'b',label:'Grip: 2 × 30 s dead hang from a bar',detail:'Relaxed grip, shoulders down. 30 s rest between.',secs:90},
+          {id:'p'+m+'c',label:'Attack position: 2 × 30 s wall sit, arms out like holding the bars',detail:'Elbows up, chin over the bars. 30 s rest between.',secs:90}]:[])})}}
+    else{const n=dl?1:Math.max(1,3-am);B.push(gate(dl?4:8,10));
+      for(let m=1;m<=n;m++)B.push({title:'Sprint moto '+m+' of '+n+' · 10 min'+(m<n?', then 4 min easy':''),rows:[
+        {id:'m'+m+'a',label:M('gate drop, first 30 s all-out, '+hr(.9,1)),detail:'Holeshot effort.',secs:30,fields:HRF},
+        {id:'m'+m+'b',label:M('minutes 0:30–8, race pace, '+hr(.85,.9)),detail:'Every minute, a 15 s overtaking surge, then straight back to race pace.',secs:450,fields:HRF},
+        {id:'m'+m+'c',label:M('last lap, minutes 8–10 all-out, '+hr(.9,1)),detail:'Finish faster than you started.',secs:120,fields:HRF}].concat(m<n?[{id:'m'+m+'r',label:M('4 min '+EZ2),detail:'Back to the gate. Drink.',secs:240}]:[])})}
+    for(let r=1;r<=R;r++)B.push({title:'Strength endurance · round '+r+' of '+R+' · 30 s rest between moves',rows:(bw?[['Attack-position wall sit, arms out','60 s','Elbows up, breathe.'],['Inverted row under a table','12 reps','Chest to the edge.'],['Backpack or bag carry','60 m','Relaxed grip, stand tall.'],['Plank with shoulder taps','20 taps','Hips still.'],['Neck, 4 directions with hand pressure','15 s each way','Slow.']]:[['Goblet squat, 2 s hold in attack position at the bottom','12 reps, moderate dumbbell','Elbows up like on the bars.'],['Single-arm dumbbell row','10 each arm','No twisting.'],['Farmer carry, heavy dumbbells','40 m','Grip endurance for the last laps.'],['Plank','45 s','Straight line, squeeze the glutes.'],['Neck, 4 directions with a band or plate','10 each way','Slow and controlled.']]).map((x,i)=>({id:'c'+r+'_'+i,label:x[0]+' · '+x[1],detail:x[2]}))});
+    B.push({title:'Cool-down',rows:[CD]},MOBE);return B}
   if(sess.steps)return [{title:sess.ex?'Mobility · 15 min':'Checklist',rows:sess.steps.map((t,i)=>({id:'st'+i,label:t}))}];
   return null;
 }
