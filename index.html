@@ -2,7 +2,7 @@
 <html lang="en-GB" data-skin="lab">
 <head>
 <meta charset="utf-8">
-<script>window.MXBUILD='20261129143627'</script>
+<script>window.MXBUILD='20261129144012'</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MX HQ</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -576,7 +576,7 @@ const EQ={bike:['Wattbike or spin bike','85–95 rpm, seated'],air:['Air bike (A
 const equip=(k,w)=>isBW()?(k==='circ'?'bwcirc':k==='long'?'road':'bwbike'):({z2:w===3?'tread':'bike',ap:'air',thr:'row',sim:'air',sim3:'air',short:'air',circ:'mixed',long:'road',recov:'bike'}[k]||null);
 function plan(s){let r=plan0(s);const w=dow(s);if(r.track&&S.days&&S.days[s]&&S.days[s].swap==='gym')r={...r,type:'gym',track:null,swapped:r.title,title:'Rained off: gym engine session',am:null,pm:rainSess(r.track.kind,r.c.mode,s)};if(isBW()&&r.title)r={...r,title:r.title.replace(/Strength/g,'Bodyweight').replace(/heavy /g,'sharp ').replace(/Zone 2 \+/,'Zone 2 ride +')};
   if(CFG&&+CFG.daily===1&&w<=4&&r.am&&r.pm&&r.c.mode!=='test'){r=(w===2||w===4)?{...r,am:null,pm:r.am,title:r.am.title||r.title}:{...r,am:null}}
-  for(const k of ['am','pm'])if(r[k]&&r[k].kind&&!r[k].eq)r[k]={...r[k],eq:equip(r[k].kind,w)};if(r.am&&r.am.tests&&r.am.tests[0]&&/^(row|bike20hr)$/.test(r.am.tests[0][0])&&typeof bmRounds==='function'&&bmRounds().some(d=>d<s&&toN(s)-toN(d)<=7&&bmVal(bmAll()[d],isBW()?'bike':'row')>0))r={...r,am:{...cond('z2','p1',1),eq:equip('z2',w),title:'Zone 2 (you did the 2 km row in your baseline tests)'}};if(typeof injDay==='function')r=injDay(r,s);return r}
+  for(const k of ['am','pm'])if(r[k]&&r[k].kind&&!r[k].eq)r[k]={...r[k],eq:equip(r[k].kind,w)};if(typeof injDay==='function')r=injDay(r,s);return r}
 function plan0(s){
   const c=ctx(s),w=c.w,m=c.mode,wk=c.wk;
   const P=(o)=>({c,am:null,pm:null,track:null,type:'gym',...o});
