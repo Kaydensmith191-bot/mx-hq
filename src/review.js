@@ -59,6 +59,6 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   const r=weekReview(),id='w-'+r.end;S.reviews[id]=r;save('reviews/'+id,true);S.revMsg='Done. Your review is at the top.';render();window.scrollTo(0,0)});
 
 /* ---------- riding day swapped for the gym ---------- */
-function rainBanner(){const p=plan(S.date);if(!p.swapped)return '';return '<div class="card injb"><span class="lab">RAINED OFF · GYM INSTEAD OF RIDING</span><p style="margin:4px 0 8px">Today\'s ride ('+esc(p.swapped)+') is swapped for the gym engine session below.</p><button class="ghost" data-unrain="'+esc(S.date)+'">Riding after all? Switch back</button></div>'}
+function rainBanner(){const p=plan(S.date);if(!p.swapped)return '';return '<div class="card injb"><span class="lab">TRACK CLOSED · GYM INSTEAD</span><p style="margin:4px 0 8px">Today\'s riding is swapped for a gym session.</p><button class="ghost" data-unrain="'+esc(S.date)+'">Riding after all? Switch back</button></div>'}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-rain],[data-unrain]');if(!t)return;e.preventDefault();
   const d=t.dataset.rain||t.dataset.unrain,o=docObj('days/'+d);if(t.dataset.rain)o.swap='gym';else delete o.swap;save('days/'+d,true);render();window.scrollTo(0,0)});

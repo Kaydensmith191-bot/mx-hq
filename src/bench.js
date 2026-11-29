@@ -22,15 +22,15 @@ const bmShow=(k,v)=>!v?'—':k==='row'?mmss(v):k==='bike'?(+v).toFixed(1):String
 const bmRounds=()=>Object.keys(bmAll()).filter(d=>BMT().some(t=>bmVal(bmAll()[d],t[0])>0)).sort();
 const gymDay=s=>{const p=plan(s);return !!((p.am||p.pm)&&!p.track)};
 /* the round that is open on day s: an unfinished one from today, or a new one when due */
-function bmDue(s){const R=bmRounds(),all=bmAll();if(all[s])return true;if(typeof injNow==='function'&&injNow(s))return false;if(!gymDay(s))return false;
+function bmDue(s){const R=bmRounds(),all=bmAll();if(all[s])return true;const fr=(S.prof||{}).bmFrom;if(fr&&s<fr)return false;if(typeof injNow==='function'&&injNow(s))return false;if(!gymDay(s))return false;
   if(!R.length)return s>=START||!START;return toN(s)-toN(R[R.length-1])>=BM_EVERY}
 function benchCard(){const s=S.date;if(!bmDue(s))return '';const R=bmRounds().filter(d=>d<s),first=!R.length,prev=R.length?bmAll()[R[R.length-1]]:null,doc='profile/main',d=S.days[s]||{},rec=+getK(d,'whoop.rec');
   const done=BMT().filter(t=>bmVal(bmAll()[s],t[0])>0).length,n=BMT().length;
   const rows=BMT().map(([k,lab,u,dir,how])=>'<div class="bmrow"><div><b>'+lab+'</b>'+(prev&&bmVal(prev,k)?'<span class="mut"> · last time '+bmShow(k,bmVal(prev,k))+(u==='time'?'':' '+u)+'</span>':'')+'<p class="mut" style="margin:2px 0 6px;font-size:12px">'+how+'</p></div><div class="fields">'+(k==='lp'?fld(doc,'bm.'+s+'.lp','Weight (kg)')+fld(doc,'bm.'+s+'.lpr','Reps (1–10)'):u==='time'?fld(doc,'bm.'+s+'.'+k,'Time (m:ss)',{time:true,ph:'7:05'}):fld(doc,'bm.'+s+'.'+k,lab+' ('+u+')'))+'</div></div>').join('');
-  return '<div class="card bmc"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span class="lab">'+(first?'BASELINE TESTS · AFTER TODAY\'S SESSION':'7-WEEK RETEST · AFTER TODAY\'S SESSION')+'</span><span class="lab">'+done+' / '+n+'</span></div>'
-   +'<p style="margin:4px 0 8px">'+(first?'Do today\'s session as normal, then these. They\'re your starting numbers: every 7 weeks you test again and see what\'s improved.':'7 weeks since your last tests. Same order, same way as last time, so the numbers are fair.')+' Do them in this order: jumps first, the row last.</p>'
+  return '<details class="card bmc"'+(done&&done<n?' open':'')+'><summary style="cursor:pointer;list-style:none"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span class="lab">'+(first?'BASELINE TESTS · AFTER YOUR SESSION':'7-WEEK RETEST · AFTER YOUR SESSION')+'</span><span class="lab">'+done+' / '+n+' ›</span></div><p style="margin:4px 0 0">6 quick tests to measure your progress. Tap to open.</p></summary>'
+   +'<p style="margin:10px 0 8px">'+(first?'Do your session first, then these. They\'re your starting numbers. Every 7 weeks you test again to see what\'s improved.':'Same order and same way as last time, so the numbers are fair.')+' Go in this order.</p>'
    +(rec>0&&rec<34?'<p style="margin:0 0 8px;color:var(--amb);font-weight:600">Recovery is red today. Your numbers will come out low. Fine for a baseline as long as you retest the same way, but any day this week is better if you feel flat.</p>':'')
-   +rows+'<p class="mut" style="font-size:12px;margin:8px 0 0">Results save as you type. Missed one? Fill it in later today.</p></div>'}
+   +rows+'<p class="mut" style="font-size:12px;margin:8px 0 0">Results save as you type.</p>'+(done?'':'<button class="ghost" data-bmskip="'+esc(s)+'" style="margin-top:8px">Not today: move to my next gym day</button>')+'</details>'}
 /* progress table: every round, change against the first and the last */
 function benchTable(){const R=bmRounds();if(!R.length)return '<div class="card"><span class="lab">BENCHMARK TESTS · EVERY 7 WEEKS</span><p class="mut" style="margin:4px 0 0">Your baseline tests show up on Today after your first gym session. Then every 7 weeks.</p></div>';
   const all=bmAll(),last=R[R.length-1],next=toS(toN(last)+BM_EVERY),cols=R.slice(-4);
@@ -38,3 +38,5 @@ function benchTable(){const R=bmRounds();if(!R.length)return '<div class="card">
   return '<div class="card"><span class="lab">BENCHMARK TESTS · EVERY 7 WEEKS · NEXT FROM '+esc(nice(next).toUpperCase())+'</span><div class="scroll"><table><thead><tr><th>Test</th>'+cols.map(d=>'<th>'+esc(nice(d).slice(4))+'</th>').join('')+(R.length>1?'<th>Since start</th>':'')+'</tr></thead><tbody>'
    +BMT().map(([k,lab,u,dir])=>'<tr><td>'+esc(lab)+'<div class="mut" style="font-size:12px">'+(u==='time'?'m:ss, lower is better':k==='lp'?'kg, estimated max':u)+'</div></td>'+cols.map((d,i)=>{const v=bmVal(all[d],k),pv=i>0?bmVal(all[cols[i-1]],k):0;return '<td><b>'+bmShow(k,v)+'</b>'+(i>0?'<div style="font-size:12px">'+ch(k,dir,pv,v)+'</div>':'')+'</td>'}).join('')+(R.length>1?'<td>'+ch(k,dir,bmVal(all[R[0]],k),bmVal(all[last],k))+'</td>':'')+'</tr>').join('')
    +'</tbody></table></div></div>'}
+
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-bmskip]');if(!t)return;e.preventDefault();S.prof=S.prof||{};S.prof.bmFrom=toS(toN(t.dataset.bmskip)+1);save('profile/main',true);render()});
