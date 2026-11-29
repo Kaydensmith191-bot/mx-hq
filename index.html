@@ -2,7 +2,7 @@
 <html lang="en-GB" data-skin="lab">
 <head>
 <meta charset="utf-8">
-<script>window.MXBUILD='20261129153253'</script>
+<script>window.MXBUILD='20261129153643'</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MX HQ</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -2046,7 +2046,7 @@ route();
   let db=null;try{db=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){db=null}
   try{S.sample=window.claude&&window.claude.use?await window.claude.use('sample'):null}catch(e){S.sample=null}
   try{const dk=window.claude&&window.claude.use?await window.claude.use('desktop'):null;S.desk=dk;S.canInstall=!!(dk&&dk.install&&await dk.install.state()==='available');if(S.canInstall)render()}catch(e){S.canInstall=false}
-  if(!db){loadLocal();S.msg='Saving on this device only. Open this page signed in to claude.ai to sync to your account.';render();return}
+  if(!db){loadLocal();S.msg='Not signed in, so nothing is saving. Close the app fully and open it again to sign in. Your data is safe.';render();return}
   S.db=db;
   const timer=setTimeout(()=>{S.msg='Your data can\'t be reached yet. Check your connection.';renderMsg()},10000);
   const clear=()=>{clearTimeout(timer);if(S.msg.startsWith('Your data'))S.msg='';};

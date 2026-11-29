@@ -1,8 +1,13 @@
 /* Supabase-backed stand-in for the Claude page runtime: login, sync, offline cache */
 (()=>{
 const SB_URL='https://zsgsriuncsdorlcyjixz.supabase.co',SB_KEY='sb_publishable_GO_bw8yL9c3uMwqlrZcGkg_t6Uw5Qyx';
-const sb=window.supabase&&window.supabase.createClient?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'mxhq-auth'}}):null;
-window.MXSB=sb;
+/* the login library comes from a CDN: if that fails (bad signal, blocked CDN) try two others before giving up */
+const LIBS=['https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js','https://cdnjs.cloudflare.com/ajax/libs/supabase-js/2.45.4/supabase.min.js'];
+const addScript=u=>new Promise(r=>{const t=document.createElement('script');t.src=u;t.onload=()=>r(!!window.supabase);t.onerror=()=>r(false);document.head.appendChild(t);setTimeout(()=>r(!!window.supabase),12000)});
+let sb=null;
+const mk=()=>{if(!sb&&window.supabase&&window.supabase.createClient){sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'mxhq-auth'}});window.MXSB=sb}return sb};
+const libReady=(async()=>{if(mk())return sb;for(const u of LIBS){if(await addScript(u)&&mk())return sb}return null})();
+mk();
 const cacheGet=c=>{try{return JSON.parse(localStorage.getItem('mxc:'+c)||'{}')}catch(e){return {}}};
 const cachePut=(c,m)=>{try{localStorage.setItem('mxc:'+c,JSON.stringify(m))}catch(e){}};
 const clone=o=>JSON.parse(JSON.stringify(o||{}));
@@ -45,7 +50,10 @@ function loginUI(){return new Promise(res=>{const d=document.createElement('div'
   document.getElementById('lg-in').onclick=()=>go(false);document.getElementById('lg-up').onclick=()=>go(true);
   d.addEventListener('keydown',e=>{if(e.key==='Enter')go(false)})})}
 let ready=null;
-async function session(){if(!sb)return null;const {data}=await sb.auth.getSession();if(data&&data.session)return data.session;
+function offlineUI(){return new Promise(()=>{const d=document.createElement('div');d.id='mxoff';d.style.cssText='position:fixed;inset:0;z-index:9999;background:#0c0d0f;color:#f4f4f5;display:flex;align-items:center;justify-content:center;padding:24px;font-family:Chakra Petch,system-ui,sans-serif';
+  d.innerHTML='<div style="max-width:360px;text-align:center"><h2 style="margin:0 0 10px;font-size:24px">Can\'t reach MX HQ</h2><p style="color:#a1a1aa;margin:0 0 18px;line-height:1.5">Your data is safe. Your phone couldn\'t load the sign-in part of the app, usually because of weak signal. Move to better signal or Wi-Fi, then tap Retry.</p><button id="mxretry" style="background:#ff4d1c;color:#fff;border:0;padding:14px 28px;font:inherit;font-weight:700;letter-spacing:.06em;text-transform:uppercase;width:100%">Retry</button></div>';
+  document.body.appendChild(d);document.getElementById('mxretry').onclick=()=>location.reload()})}
+async function session(){await libReady;if(!sb)return offlineUI();const {data}=await sb.auth.getSession();if(data&&data.session)return data.session;
   if(!navigator.onLine&&localStorage.getItem('mxhq-uid'))return {user:{id:localStorage.getItem('mxhq-uid')},offline:true};return loginUI()}
 window.claude={use:async name=>{
   if(name==='db'){if(!ready)ready=(async()=>{const s=await session();if(!s)return null;uid=s.user.id;try{localStorage.setItem('mxhq-uid',uid)}catch(e){}if(!s.offline)startRealtime();return db})();return ready}
