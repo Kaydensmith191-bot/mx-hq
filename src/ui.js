@@ -83,10 +83,11 @@ function sessBody(sess,s){
 }
 function item(id,time,title,sub,tier,done,body,open){return '<details class="item" id="it-'+id+'"'+(open?' open':'')+'><summary><span class="tm">'+esc(time)+'</span><span class="it"><b>'+esc(title)+'</b><span>'+esc(sub)+'</span></span>'+(done?'<span class="pill done">Done</span>':pill(tier))+'</summary><div class="body">'+body+'</div></details>'}
 function planBlocks(list){return list.map((x,i)=>'<div class="sess'+(/moto|hot lap|baseline/i.test(x.title)?' k':'')+'"><span class="lab">Session '+(i+1)+(x.mins?' · '+esc(x.mins)+' min':'')+'</span><h3>'+esc(x.title)+'</h3><div>'+esc(x.focus||'')+'</div>'+(x.items&&x.items.length?'<ul class="steps">'+x.items.map(y=>'<li>'+esc(y)+'</li>').join('')+'</ul>':'')+'</div>').join('')}
+function planB(p,s){const r=rainSess(p.track.kind,p.c.mode,s);return '<div class="planb"><span class="lab">PLAN B · TRACK SHUT OR TOO WET?</span><p style="margin:4px 0 8px"><b>'+esc(r.title.replace('Rained off: ',''))+'</b> · '+r.mins+' min in the gym. Same heart rate and effort as the motos you\'d have ridden.</p><button class="ghost" data-rain="'+esc(s)+'">Can\'t ride: swap to the gym session</button></div>'}
 function trackItem(p,s){
   const ex=tdays().filter(t=>t.date===s);
-  if(ex.length){const t=ex[0];return item('trk','Track',t.track||'Track day',(TT[t.type]||'')+' · '+(t.sessions||4)+' × '+(t.len||20)+' min',p.track.tier,false,'<p class="mut">Session plans, lap log and bike setup are on the track day page.</p><button data-go="'+esc(t.id)+'">Open track day</button>',false)}
-  return item('trk','Track','Track day · 4 sessions','Focus: '+focusFor(s),p.track.tier,false,'<p class="mut">Generic plan. Message Claude the track, the ground and the session length for a tailored one with a lap log.</p>'+planBlocks(trackPlan(p.track.kind,s,'mixed',4,20))+'<div class="row2"><button data-new="'+esc(s)+'">Set up this track day</button></div>',false);
+  if(ex.length){const t=ex[0];return item('trk','Track',t.track||'Track day',(TT[t.type]||'')+' · '+(t.sessions||4)+' × '+(t.len||20)+' min',p.track.tier,false,'<p class="mut">Session plans, lap log and bike setup are on the track day page.</p><button data-go="'+esc(t.id)+'">Open track day</button>'+planB(p,s),false)}
+  return item('trk','Track','Track day · 4 sessions','Focus: '+focusFor(s),p.track.tier,false,'<p class="mut">General plan. Tap Set up this track day and add the track, the ground and session length for a plan built for that day, with a lap log.</p>'+planBlocks(trackPlan(p.track.kind,s,'mixed',4,20))+'<div class="row2"><button data-new="'+esc(s)+'">Set up this track day</button></div>'+planB(p,s),false);
 }
 function renderToday(){
   const s=S.date,p=plan(s),doc='days/'+s,d=docObj(doc),prev=S.days[toS(toN(s)-1)],v=verdict(d,prev);
@@ -268,7 +269,7 @@ function renderTodayFocus(){
   let now=null;if(p.am&&!dn.am&&(!isT||hr<12||!p.pm))now=p.am;else if(p.pm&&!dn.pm)now=p.pm;
   let nowC='';
   if(now){nowC='<div class="hero"><span class="lab">'+(isT?'UP NEXT':'PLANNED')+' · '+esc(now.time)+(now.swapFrom?' · REPLACES '+esc(now.swapFrom.toUpperCase()):'')+'</span><div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><h2>'+esc(now.title)+'</h2>'+pill(now.tier)+'</div><div class="stats"><span><b>'+esc(now.mins)+'</b> min</span>'+(now.eq&&EQ[now.eq]?'<span><b>'+esc(EQ[now.eq][0])+'</b></span>':'')+(now.ex?'<span><b>'+now.ex.length+'</b> exercises</span>':'')+(now.hr?'<span><b>'+esc(now.hr)+'</b></span>':'')+'</div><div class="row2">'+(now.ex?'<button data-wo="'+now.id+'" class="go">Start workout</button>':(blocksFor(now)?'<button data-wo="'+now.id+'" data-cl="1" class="go">Start session</button>':''))+'<button class="ghost go" data-open="it-'+now.id+'">'+(now.ex?'See full session':'See the session')+'</button></div></div>'}
-  else if(p.track){const ex=tdays().filter(t=>t.date===s);nowC='<div class="hero"><span class="lab">TRACK DAY</span><h2>'+esc(ex.length?ex[0].track:p.title)+'</h2><div class="row2">'+(ex.length?'<button data-go="'+esc(ex[0].id)+'" class="go">Open track plan</button>':'<button data-new="'+esc(s)+'" class="go">Set up today\'s track</button>')+'</div></div>'}
+  else if(p.track){const ex=tdays().filter(t=>t.date===s);nowC='<div class="hero"><span class="lab">TRACK DAY</span><h2>'+esc(ex.length?ex[0].track:p.title)+'</h2><div class="row2">'+(ex.length?'<button data-go="'+esc(ex[0].id)+'" class="go">Open track plan</button>':'<button data-new="'+esc(s)+'" class="go">Set up today\'s track</button>')+'</div><button class="ghost" data-rain="'+esc(s)+'" style="margin-top:10px;width:100%">Track shut? Do the gym session instead</button></div>'}
   else nowC='<div class="hero"><span class="lab">TODAY</span><h2>'+(p.am||p.pm?'Training done. Eat, recover, lights out 21:00':esc(p.title))+'</h2></div>';
   const rows=[['Morning check-in',rec>0,'#log',null],p.am&&[p.am.time+' '+p.am.title,dn.am,null,'it-am'],li>=0&&['13:00 '+f.meals[li][1],getK(d,'meals.'+li),null,null,'meals.'+li],p.pm&&[p.pm.time+' '+p.pm.title,dn.pm,null,'it-pm'],p.track&&['Track: '+p.title,null,null,'it-trk'],['Protein '+f.p+' g',+d.protein>=f.p,null,null],['Lights out 21:00',getK(d,'bed'),null,null,'bed']].filter(Boolean);
   const done=rows.filter(r=>r[1]).length;
@@ -298,7 +299,7 @@ function render(){
   const openIds=[...document.querySelectorAll('details.item[open]')].map(d=>d.id),closedIds=[...document.querySelectorAll('details.item:not([open])')].map(d=>d.id);
   renderBoard();
   const v=S.view;const body=v==='today'&&S.wo?renderWorkout():v==='week'?renderWeek():v==='food'?renderFood():v==='track'?renderTrackView():v==='stats'?renderStats():(isFocus()?renderTodayFocus():renderToday());
-  $('#app').innerHTML='<div id="msg" class="banner" style="display:none"></div>'+(v==='today'&&!S.wo?injBanner():'')+body;
+  $('#app').innerHTML='<div id="msg" class="banner" style="display:none"></div>'+(v==='today'&&!S.wo?injBanner()+rainBanner():'')+body;
   if(S.keepOpen){openIds.forEach(id=>{const d=document.getElementById(id);if(d)d.open=true});closedIds.forEach(id=>{const d=document.getElementById(id);if(d)d.open=false})}
   S.keepOpen=true;renderMsg();drawCharts();
 }
