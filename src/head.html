@@ -108,6 +108,13 @@ ol.steps li,ul.steps li{margin:4px 0}
 .kc{font:800 34px "Chakra Petch",system-ui,sans-serif;line-height:1}
 .chk{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .chk small{color:var(--mut);white-space:nowrap}
+.meal{border-top:1px solid var(--line)}
+.meal .mh{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0}
+.meal .mh a{color:var(--ink);text-decoration:none;display:flex;flex-direction:column;gap:2px}
+.meal .mh a small{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.meal .mh>small{white-space:nowrap}
+.meal .mb{padding:0 0 12px 38px}
+.meal.dn .mh a b{text-decoration:line-through;color:var(--mut)}
 .seg{display:flex;background:var(--s1);border-radius:12px;padding:4px;gap:4px;margin-bottom:12px}
 .seg a{flex:1;text-align:center;padding:9px;border-radius:9px;text-decoration:none;color:var(--mut);font-weight:600;font-size:15px}
 .seg a.on{background:var(--s2);color:var(--ink)}

@@ -17,7 +17,7 @@ function weekReview(){
   const wNow=wts.length?avg(wts.map(x=>x[1])):null,wPrev=pw.length?avg(pw):null,wCh=wNow!=null&&wPrev!=null?wNow-wPrev:null;
   const goal=CFG?CFG.goal:'lose',cutting=goal==='lose'&&toN(end)<toN(D.p3s);
   // food
-  let mPl=0,mDn=0;for(const d of W){if(d<START)continue;const f=fuel(plan(d)),o=S.days[d]||{};mPl+=f.meals.length;f.meals.forEach((m,i)=>{if(getK(o,'meals.'+i))mDn++})}
+  let mPl=0,mDn=0;for(const d of W){if(d<START)continue;const dm=dayMeals(plan(d),d),o=S.days[d]||{};mPl+=dm.meals.length;mDn+=mealsEaten(dm,o).n}
   // check-ins
   const ci=W.filter(d=>val(d,'whoop.rec')!=null||val(d,'weight')!=null).length;
   // lap times

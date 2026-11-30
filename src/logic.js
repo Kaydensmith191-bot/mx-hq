@@ -279,15 +279,15 @@ const setupSum=st=>{if(!st)return '';const g=k=>getK(st,k);const a=[];if(g('fork
 
 /* ---------- nutrition ---------- */
 function fuel(p){
-  const goal=CFG?CFG.goal:'lose',cut=goal==='lose'&&p.c.n<toN(D.p3s)&&p.c.n>=toN(START)-30;
-  const t=(cut?{gym:[3100,160,455,70,3.5],rec:[2800,160,380,70,3],track:[3500,160,560,70,4.5],race:[3800,150,650,70,4.5]}:{gym:[3400,155,525,75,3.5],rec:[3000,155,440,75,3],track:[3800,150,620,75,4.5],race:[3800,150,650,70,4.5]})[p.type];
+  const nt=nutType(p),goal=CFG?CFG.goal:'lose',cut=goal==='lose'&&p.c.n<toN(D.p3s)&&p.c.n>=toN(START)-30&&p.c.k===null;
+  const t=(cut?{gym:[3100,160,455,70,3.5],rec:[2800,160,380,70,3],track:[3500,160,560,70,4.5],race:[3800,150,650,70,4.5]}:{gym:[3400,155,525,75,3.5],rec:[3000,155,440,75,3],track:[3800,150,620,75,4.5],race:[3800,150,650,70,4.5],load:[3500,145,600,60,4],post:[3300,165,450,75,4]})[nt]||[3000,155,440,75,3];
   const G=[['05:00','1 slice toast with jam or honey',100],['06:30','Overnight oats: 80 g oats, 300 ml semi-skimmed milk, 150 g 0% Greek yoghurt, frozen berries blended in, 1 tsp honey',550],['10:00','2 tuna, chicken or egg wraps',450],['13:00','Prep box',700],['15:30','Bagel with jam + 250 g 0% Greek yoghurt',350],['17:15','2 rice cakes with jam (fuel for the PM session)',150],['19:15','Pasta bolognese: 100 g pasta (dry), 150 g 5% mince, sauce with blended hidden veg',600],['20:45','250 g cottage cheese or 0% Greek yoghurt',200]];
   let meals=p.type==='gym'?G:p.type==='rec'?G.filter((x,i)=>i!==0&&i!==5):[['Wake','500 ml water + electrolyte tab or a pinch of salt',0],['3–4 h before','Oats with honey, 2 slices toast with jam, 2 eggs',750],['60–90 min before','Bagel with jam or honey + 500 ml electrolyte drink',350],['Between sessions','30–60 g carbs: jam sandwich, rice cakes with honey or jelly sweets + 500–750 ml fluid (every break)',600],['After last session','Chicken wraps + 500 ml milk',700],['Evening','Big dinner: rice or pasta, chicken or mince, veg',900],['Before bed','250 g cottage cheese or 0% Greek yoghurt',200]];
   if(!cut&&(p.type==='gym'||p.type==='rec'))meals=meals.concat([['16:30','Extra for maintenance: bagel with peanut butter + 300 ml milk',300]]);
   if(CFG){const r=bmrOf(CFG)/1709,kg=+CFG.weight||70,up=goal==='build'?1.07:1,rd=x=>Math.round(x/50)*50;
     const sw=diet(CFG.diet);meals=meals.map(m=>[m[0],sw(m[1]),Math.round(m[2]*r*up/10)*10]);
-    return {kcal:rd(t[0]*r*up),p:Math.round(kg*(cut?2.3:2.2)),c:Math.round(t[2]*r*up),f:Math.round(t[3]*r),water:+(t[4]*kg/70).toFixed(1),meals,cut,scaled:r*up}}
-  return {kcal:t[0],p:t[1],c:t[2],f:t[3],water:t[4],meals,cut};
+    return {kcal:rd(t[0]*r*up),p:Math.round(kg*(cut?2.3:2.2)),c:Math.round(t[2]*r*up),f:Math.round(t[3]*r),water:+(t[4]*kg/70).toFixed(1),meals,cut,nt,scaled:r*up}}
+  return {kcal:t[0],p:t[1],c:t[2],f:t[3],water:t[4],meals,cut,nt};
 }
 
 /* ---------- storage ---------- */
