@@ -2,7 +2,7 @@
 <html lang="en-GB" data-skin="lab">
 <head>
 <meta charset="utf-8">
-<script>window.MXBUILD='20261130133525'</script>
+<script>window.MXBUILD='20261130171006'</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MX HQ</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -547,7 +547,7 @@ function pmStrength(key,m,wk,w,core){
   const mins=Math.round(est/5)*5;
   return bwify({id:'pm',time:'17:45',title:(isBW()?BWNAME:SNAME)[key],code:key.replace('3',''),mins,tier,warm,ex:all,steps,post});
 }
-function cond(kind,m,wk){const r=cond0(kind,m,wk);if(!isBW()||!r)return r;if(r.kind==='circ')return {...r,steps:['Warm up 8 min easy on the bike or a jog','60 s per station, no rest between stations, 2 min easy after each round. 3 rounds:','1 Burpees, hard · 2 Attack-position wall sit · 3 Lateral bounds, stick each landing · 4 Inverted row under a table · 5 Plank with shoulder taps · 6 Towel hang from the bar, relaxed grip · 7 Jump squats · 8 Mountain climbers','Finish: 4 min all-out on the bike. That is your last 2 laps','Target '+hr(.85,.95)+' throughout']};
+function cond(kind,m,wk){const r=cond0(kind,m,wk);if(!isBW()||!r)return r;if(r.kind==='circ')return {...r,steps:['Warm up 8 min easy on the bike or a jog',(r.rounds||4)+' rounds. 8 stations, 45 s work at each, 15 s to get to the next one. 90 s rest after each round:','1 Burpees · 2 Wall sit, arms out in front · 3 Side-to-side jumps · 4 Row under a sturdy table · 5 Plank, tapping each shoulder · 6 Hang from a bar · 7 Jump squats · 8 Mountain climbers','Finish: 4 min flat out on the bike','Heart rate '+hr(.85,.95)+' the whole way through']};
   const o=bwify(r);if(o.kind==='z2'&&o.main){const mm=Math.min(75,Math.round(o.main*1.25/5)*5);o.main=mm;o.mins=Math.max(o.mins,mm+10);o.steps=o.steps.map(x=>x.replace(r.main+' min steady',mm+' min steady'))}if(o.kind==='long'){const mm=o.main+30;o.main=mm;o.mins=mm;o.steps=o.steps.map(x=>x.replace(r.main+' min continuous',mm+' min continuous'))}return o}
 function cond0(kind,m,wk){
   const z2={p1:50,p2:50,mini:50,p3:45,dl:40,in:45,off:50,race:30}[m]||45;
@@ -557,10 +557,10 @@ function cond0(kind,m,wk){
   if(kind==='ap'){const n=(m==='p1'||m==='off')?[4,5,5,5].at(Math.min(wk,4)-1):big(m)?[5,6,6,6].at(Math.min(wk,4)-1):({p3:3,in:4,dl:3}[m]||4);const sp=big(m)?'6 × 15 s all-out, 45 s easy':(m==='p3'?'6 × 10 s all-out, 50 s easy':null);
     return A({kind:'ap',n,dig:big(m)||((m==='p1'||m==='off')&&wk>=3),sp:big(m)?'15 s all-out, then 45 s easy':(m==='p3'?'10 s all-out, then 50 s easy':null),spOn:big(m)?15:10,title:'Aerobic power',code:n+'×4',tier:big(m)?'KEY':'HARD',mins:60,hr:hr(.9,.95),steps:['Warm up 10 min, building',n+' × 4 min at '+(m==='dl'?hr(.85,.9):hr(.9,.95))+', 3 min easy between',sp&&('Then repeat sprints: '+sp),'Log your HR at the end of the last 4-min effort, then 60 s later','Cool down 5 min'].filter(Boolean),why:'Raises your ceiling: how high your heart rate can work and still hold pace. Every effort should be the same pace or faster than the one before.',drop:true})}
   if(kind==='th'){
-    if((big(m)||m==='in')&&wk%2===0)return A({kind:'circ',title:'Moto circuit',code:'MOTO',tier:'KEY',mins:60,hr:hr(.85,.95),steps:['Warm up 8 min','60 s per station, no rest between stations, 2 min easy after each round. 3 rounds:','1 Rower or air bike, hard · 2 Attack-position squat hold · 3 Lateral bounds, stick each landing · 4 Band row in attack position · 5 Plank with shoulder taps · 6 Light farmer\'s hold, relaxed grip · 7 Bodyweight jump squats · 8 Skipping','Finish: 4 min all-out on the rower. That is your last 2 laps','Target '+hr(.85,.95)+' throughout'],why:'A full moto\'s length of effort with bike-specific strength stations.',drop:true});
-    if(big(m))return A({kind:'sim',dig:true,title:'Race simulation',code:'SIM',tier:'KEY',mins:60,hr:hr(.85,.92),steps:['Warm up 10 min','30 min at race effort ('+hr(.85,.92)+') with a 10 s surge every 90 s: corners, exits, passes','Then 4 min all-out: your last 2 laps','Cool down 5 min. Log HR at finish and 60 s later'],why:'Holds a high heart rate for a full 30 min + 2 laps moto.',drop:true});
+    if(hardBlock(m)||m==='in')return A({kind:'sim',dig:big(m),title:'Race simulation',code:'SIM',tier:'KEY',mins:60,hr:hr(.85,.92),steps:['Warm up 10 min','30 min at race effort ('+hr(.85,.92)+') with a 10 s surge every 90 s: corners, exits, passes','Then 4 min all-out: your last 2 laps','Cool down 5 min. Log HR at finish and 60 s later'],why:'Holds a high heart rate for a full 30 min + 2 laps moto.',drop:true});
     if(m==='p3')return A({kind:'sim3',title:'Race effort + start sprints',code:'SIM',tier:'HARD',mins:60,hr:hr(.85,.92),steps:['Warm up 10 min','2 × 10 min at race effort ('+hr(.85,.92)+'), 3 min easy between','6 × 10 s start sprints, full recovery','Cool down 5 min'],why:'Keeps race fitness sharp while volume drops.',drop:true});
     return A({kind:'thr',n:m==='dl'?2:3,len:m==='dl'?8:10,title:'Threshold',code:'THR',tier:m==='dl'?'MOD':'KEY',mins:60,hr:hr(.85,.9),steps:['Warm up 10 min',(m==='dl'?'2 × 8 min':'3 × 10 min')+' at '+hr(.85,.9)+', 2 min easy between','Cool down 5 min. Log HR at finish and 60 s later'],why:'Teaches you to hold a high heart rate for longer: the engine for a 30-minute moto.',drop:true})}
+  if(kind==='circ'){const R=m==='p3'?3:4;return A({kind:'circ',rounds:R,title:'Hard circuit',code:'CIRC',tier:'KEY',mins:60,hr:hr(.85,.95),steps:['Warm up 8 min on the rower',R+' rounds. 8 stations, 45 s work at each, 15 s to get to the next one. 90 s rest after each round:','1 Air bike · 2 Kettlebell swings · 3 Burpees · 4 Rower · 5 Box jumps · 6 Dumbbell thrusters · 7 Farmer\'s carry · 8 Mountain climbers','Finish: 4 min flat out on the air bike','Heart rate '+hr(.85,.95)+' the whole way through'],why:'Heart rate high and kept high for as long as a race, while your arms, legs and grip are working. This is the session that gets you through the last laps.',drop:true})}
   if(kind==='short')return A({kind:'short',title:'Short intervals',code:'4×2',tier:'MOD',mins:35,hr:hr(.88,.92),steps:['Warm up 10 min','4 × 2 min hard at '+hr(.88,.92)+', 2 min easy','Cool down 5 min'],why:'Keeps you sharp without tiring you before the race.'});
   if(kind==='recov')return A({kind:'recov',title:'Recovery session',code:'REC',tier:'EASY',mins:60,hr:'under '+Math.round(MAXHR()*.6)+' bpm',steps:['Easy spin 30 min','Mobility 20 min','Foam roll and breathing 10 min'],why:'Blood flow and mobility so you are fresh for two days on track. Lighter than Zone 2.'});
   if(kind==='mob')return A({kind:'mob',title:'Mobility',code:'MOB',tier:'EASY',mins:25,steps:MOB,why:'Recovery. Nothing hard.'});
@@ -606,10 +606,11 @@ function plan0(s){
   if(w===6)return P({type:'track',title:'Track: technique + race motos',track:{kind:'sat',tier:big(m)||m==='p3'?'KEY':'HARD'}});
   if(w===7)return deloadWeek?P({type:'rec',title:'Deload: Sunday off'}):P({type:'track',title:'Track: speed, lines, starts',track:{kind:'sun',tier:'HARD'}});
   if(w===5){if(hardBlock(m))return P({type:'gym',title:'Recovery + long Zone 2 ride',am:cond('recov',m,wk),pm:cond('long',m,wk)});return P({type:'rec',title:'Recovery: mobility, prep the bike, eat, sleep',am:cond('recov',m,wk)})}
-  if(m==='p3'){const k=['A3','GN','C3','GN'][w-1];return P({title:['Zone 2 + heavy lower','Intervals + grip/neck','Zone 2 + heavy hinge and pulls','Race effort + grip/neck'][w-1],am:cond(['z2','ap','z2','th'][w-1],m,wk),pm:pmStrength(k,m,wk,w,false)})}
-  if(m==='in'){const k=['FBA',null,'FBB','FBC'][w-1];return P({title:['Zone 2 + full body A','Aerobic power','Zone 2 + full body B','Threshold + full body C'][w-1],am:cond(['z2','ap','z2','th'][w-1],m,wk),pm:k?pmStrength(k,m,wk,w,false):null})}
+  const AMK=deloadWeek?['z2','ap','z2','th']:['z2','ap','th','circ'],amk=AMK[w-1],am=cond(amk,m,wk),T=x=>(amk==='circ'?'Hard circuit':amk==='th'&&!deloadWeek?'Race-length cardio':x);
+  if(m==='p3'){const k=['A3','GN','C3','GN'][w-1];return P({title:T(['Zone 2','Intervals','Race effort','Race effort'][w-1])+' + '+['heavy lower','grip/neck','heavy hinge and pulls','grip/neck'][w-1],am,pm:pmStrength(k,m,wk,w,false)})}
+  if(m==='in'){const k=['FBA',null,'FBB','FBC'][w-1];return P({title:T(['Zone 2','Aerobic power','Zone 2','Threshold'][w-1])+(k?' + full body '+k.slice(2):''),am,pm:k?pmStrength(k,m,wk,w,false):null})}
   const key=['A','B','C','D'][w-1];
-  return P({title:['Zone 2 + Strength A','Aerobic power + Strength B','Zone 2 + Strength C','Threshold + Strength D'][w-1],am:cond(['z2','ap','z2','th'][w-1],m,wk),pm:pmStrength(key,m,wk,w,true)});
+  return P({title:T(['Zone 2','Aerobic power','Zone 2','Threshold'][w-1])+' + Strength '+key,am,pm:pmStrength(key,m,wk,w,true)});
 }
 function dayLoad(p){let a=0,k=false;for(const x of [p.am,p.pm,p.track]){if(x&&x.tier){a+=TS[x.tier];if(x.tier==='KEY')k=true}}return {a,k}}
 
@@ -1777,7 +1778,7 @@ function renderBoard(){
    +(showStrip?strip:'')
    +'<nav class="tabs">'+[['today','Today'],['week','Plan'],['food','Food'],['track','Track'],['stats','Stats']].map(v=>'<a href="#'+v[0]+'" class="'+(S.view===v[0]?'on':'')+'" aria-label="'+v[1]+'" title="'+v[1]+'">'+navIc(v[0])+'<span>'+v[1]+'</span></a>').join('')+'</nav>';
 }
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-dstrip]');if(!t)return;S.date=t.dataset.dstrip;S.keepOpen=false;S.wo=null;S.orig=false;render()});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-dstrip]');if(!t)return;S.date=t.dataset.dstrip;S.keepOpen=false;S.wo=null;S.sv=null;S.orig=false;render()});
 
 /* ---------- today ---------- */
 function sessBody(sess,s){
@@ -1912,7 +1913,7 @@ const SWAP={air:'Use the Wattbike at the same heart rate.',rainair:'Use the Watt
 const WHY={air:'Arms and legs together, closest to riding',row:'Whole body, steady output',tread:'Easy on the legs before jumps and deadlifts',bike:'Lowest impact',road:'Long and steady, easy on the joints'};
 const fmtDur=s=>s>=60?(Math.floor(s/60)+(s%60?':'+String(s%60).padStart(2,'0'):'')+' min'):s+' s';
 const MOBD=[['Hip switches, sitting on the floor','2 min · both knees bent to one side, then rotate them to the other side, slowly',120],['Kneeling hip stretch, back foot up on a sofa','60 s each side · squeeze the bum of the back leg',120],['Upper-back twists on hands and knees','10 each side · hand behind your head, rotate and follow your elbow with your eyes',null],['Deep squat hold','2 × 45 s · heels down, push your knees out with your elbows',90],['Forearm stretch','60 s each arm · palm flat on a wall, fingers pointing down',120],['Neck circles','5 each way · slow, no forcing',null]];
-const STN=[['Rower, hard','Drive with your legs. Go hard for the full minute'],['Squat hold, holding dumbbells out in front','Knees bent, elbows up, chest forward'],['Side-to-side jumps','Land on one leg and hold for 1 s'],['Band row','Alternate arms, keep your body still'],['Plank, tapping each shoulder','Keep your hips still'],['Light farmer\'s hold','Hold light dumbbells with as loose a grip as you can'],['Jump squats','Soft, quiet landings'],['Skipping','Quick feet, stay light']];
+const STN=[['Air bike','Arms and legs together, as hard as you can hold for the full 45 s'],['Kettlebell swings','Heavy, 16–24 kg. Drive it with your hips, your arms just hold on'],['Burpees','Chest to the floor, jump at the top. Don\'t stop'],['Rower','Hard pace. Legs, then lean back, then arms'],['Box jumps','Knee-high box. Land soft, step down, go again'],['Dumbbell thrusters','Moderate dumbbells. Squat, then press both overhead in one move'],['Farmer\'s carry','Heaviest dumbbells you can hold. Walk up and back, stand tall'],['Mountain climbers','Hands on the floor, drive your knees to your chest fast']];
 const STNBW=[['Burpees','Chest to the floor, jump at the top'],['Wall sit, arms out in front','Thighs level with the floor'],['Side-to-side jumps','Land on one leg and hold for 1 s'],['Row under a sturdy table','Lie under it, pull your chest to the edge'],['Plank, tapping each shoulder','Keep your hips still'],['Hang from a bar','Relaxed grip, shoulders down'],['Jump squats','Soft, quiet landings'],['Mountain climbers','Hands on the floor, drive your knees to your chest fast']];
 function blocksFor(sess){
   const k=sess.kind,am=sess.amber?1:0,H=sess.hr||'',EZ='easy (under '+Math.round(MAXHR()*.65)+' bpm)';
@@ -1923,14 +1924,16 @@ function blocksFor(sess){
   const HRF=[['hr','Avg HR']];
   const MOBE={title:'Stretch · 6 min',rows:[MOBD[1],MOBD[3],MOBD[4]].map((x,i)=>({id:'me'+i,label:x[0],detail:x[1],secs:x[2]}))};
   const fill=(used,B)=>{const fl=Math.round((60-used-6)/5)*5;if(fl>=5&&!sess.amber)B.push({title:'Easy finish · '+fl+' min',rows:[{id:'fl',label:(isBW()?'Bike':'Wattbike')+': '+fl+' min easy',detail:'Heart rate '+hr(.6,.7)+'. Truly easy: this adds fitness without tiring you.',secs:fl*60}]});B.push(MOBE);return B};
-  const hard=(min,rest,n,i,extra)=>({label:P(min+' hard'+(n>1?' ('+(i+1)+' of '+n+')':'')),detail:'Heart rate '+H+'.'+(extra?' '+extra:'')+(i<n-1&&rest?' Then '+rest+' '+EZ+'.':'')});
-  if(k==='ap'){const n=Math.max(1,sess.n-am),B=[{title:'Warm up · 12 min',rows:W},{title:'Main set · '+n+' × 4 min hard',rows:Array.from({length:n},(_,i)=>({id:'e'+(i+1),...hard('4 min','3 min',n,i,i?'Same pace as the first one or faster.':'Hard, but you should be able to hold it for all '+n+'.'),secs:240,fields:[['hr','Avg HR'],['out','Cals or watts']]})).concat(sess.dig&&!am?[{id:'dig',label:P('bonus, one more 4 min hard'),detail:'Only if your recovery is green. Match your first effort.',secs:240,fields:[['hr','Avg HR'],['out','Cals or watts']]}]:[])}];
+  const hard=(min,rest,n,i,extra,word,eff)=>({label:P(min+' '+(word||'hard')+(n>1?' ('+(i+1)+' of '+n+')':'')),detail:(eff?'Effort '+eff+' out of 10, h':'H')+'eart rate '+H+'.'+(extra?' '+extra:'')+(i<n-1&&rest?' Then '+rest+' '+EZ+'.':'')});
+  if(k==='ap'){const n=Math.max(1,sess.n-am),B=[{title:'Warm up · 12 min',rows:W},{title:'Main set · '+n+' × 4 min very hard',rows:Array.from({length:n},(_,i)=>({id:'e'+(i+1),...hard('4 min','3 min',n,i,i?'Same pace as the first one or faster. The last minute should hurt.':'Talking should be impossible. Pace it so you can hold it for all '+n+'.','very hard','9'),secs:240,fields:[['hr','Avg HR'],['out','Cals or watts']]})).concat(sess.dig&&!am?[{id:'dig',label:P('bonus, one more 4 min hard'),detail:'Only if your recovery is green. Match your first effort.',secs:240,fields:[['hr','Avg HR'],['out','Cals or watts']]}]:[])}];
     const sp=sess.sp&&!am;if(sp)B.push({title:'Sprints · 6 × '+sess.spOn+' s',rows:Array.from({length:6},(_,i)=>({id:'s'+(i+1),label:P('sprint '+(i+1)+' of 6, '+sess.spOn+' s flat out'),detail:'Then easy until the next one ('+sess.sp+').',secs:sess.spOn}))});
     B.push({title:'Finish',rows:[DROP,CD]});return fill(12+n*4+(n-1)*3+(sp?6:0)+1+5,B)}
-  if(k==='thr'){const n=Math.max(1,sess.n-am);return fill(12+n*sess.len+(n-1)*2+6,[{title:'Warm up · 12 min',rows:W},{title:'Main set · '+n+' × '+sess.len+' min',rows:Array.from({length:n},(_,i)=>({id:'b'+(i+1),...hard(sess.len+' min','2 min',n,i,'Steady and uncomfortable. Same pace the whole way, no sprinting.'),secs:sess.len*60,fields:HRF}))},{title:'Finish',rows:[DROP,CD]}])}
-  if(k==='sim'){const m=[{id:'m1',label:P('10 min hard'),detail:'Heart rate '+hr(.85,.92)+'. Every 90 s, sprint for 10 s, then back to the same pace.',secs:600,fields:HRF},{id:'m2',label:P('10 min hard'),detail:'Same again. Keep every sprint as hard as the first.',secs:600,fields:HRF},{id:'m3',label:P('10 min hard'),detail:'Same again. This is where most people slow down: don\'t.',secs:600,fields:HRF},{id:'m4',label:P('4 min flat out'),detail:'Heart rate '+hr(.92,1)+'. Empty the tank.',secs:240,fields:[['hr','Avg HR'],['out','Cals or watts']]}];if(am)m.splice(2,1);else if(sess.dig)m.push({id:'m5',label:P('bonus, 2 min flat out'),detail:'Only if your recovery is green.',secs:120,fields:[['hr','Max HR']]});return fill(12+(am?24:34)+6,[{title:'Warm up · 12 min',rows:W},{title:'Main set · '+(am?24:34)+' min non-stop (as long as a race)',rows:m},{title:'Finish',rows:[DROP,CD]}])}
-  if(k==='sim3'){const n=Math.max(1,2-am);return fill(12+n*10+(n-1)*3+6+5,[{title:'Warm up · 12 min',rows:W},{title:'Main set · '+n+' × 10 min hard',rows:Array.from({length:n},(_,i)=>({id:'b'+(i+1),...hard('10 min','3 min',n,i,''),secs:600,fields:HRF}))},{title:'Sprints · 6 × 10 s',rows:Array.from({length:6},(_,i)=>({id:'s'+(i+1),label:P('sprint '+(i+1)+' of 6, 10 s flat out from a standstill'),detail:'Then about 50 s easy.',secs:10}))},{title:'Finish',rows:[CD]}])}
-  if(k==='circ'){const R=3-am,CM=isBW()?'Bike':'Rower',ST=isBW()?STNBW:STN,B=[{title:'Warm up · 8 min',rows:[{id:'w1',label:CM+': 5 min easy',detail:'Heart rate '+hr(.55,.65)+'.',secs:300},{id:'w2',label:CM+': 3 min a bit faster',detail:'Heart rate '+hr(.7,.75)+'. Then straight into round 1.',secs:180}]}];for(let r=1;r<=R;r++)B.push({title:'Circuit · round '+r+' of '+R+' · 60 s each, no rest',rows:ST.map((x,i)=>({id:'r'+r+'s'+(i+1),label:(i+1)+'. '+x[0],detail:x[1],secs:60})).concat([{id:'r'+r+'rec',label:'2 min rest',detail:'Walk around and get your breath back.',secs:120}])});B.push({title:'Finish',rows:[{id:'fin',label:CM+': 4 min flat out',detail:'Heart rate '+hr(.92,1)+'. Everything you have left.',secs:240,fields:[['hr','Avg HR'],['out','Metres or cals']]},DROP,CD]});return fill(8+R*10+4+1+5,B)}
+  if(k==='thr'){const n=Math.max(1,sess.n-am);return fill(12+n*sess.len+(n-1)*2+6,[{title:'Warm up · 12 min',rows:W},{title:'Main set · '+n+' × '+sess.len+' min',rows:Array.from({length:n},(_,i)=>({id:'b'+(i+1),...hard(sess.len+' min','2 min',n,i,'Steady and uncomfortable, a few words at most. Same pace the whole way.','hard','8'),secs:sess.len*60,fields:HRF}))},{title:'Finish',rows:[DROP,CD]}])}
+  if(k==='sim'){const m=[{id:'m1',label:P('10 min race pace, sprint every 90 s'),detail:'Effort 8 out of 10, heart rate '+hr(.85,.92)+'. Every 90 s, sprint flat out for 10 s (that\'s a corner exit or a pass), then straight back to the same pace.',secs:600,fields:HRF},{id:'m2',label:P('10 min race pace, sprint every 90 s'),detail:'Same again. Keep every sprint as hard as the first.',secs:600,fields:HRF},{id:'m3',label:P('10 min race pace, sprint every 90 s'),detail:'Same again. This is where most people slow down: don\'t.',secs:600,fields:HRF},{id:'m4',label:P('4 min flat out'),detail:'Effort 10 out of 10, heart rate '+hr(.92,1)+'. Your last 2 laps. Empty the tank.',secs:240,fields:[['hr','Avg HR'],['out','Cals or watts']]}];if(am)m.splice(2,1);else if(sess.dig)m.push({id:'m5',label:P('bonus, 2 min flat out'),detail:'Only if your recovery is green.',secs:120,fields:[['hr','Max HR']]});return fill(12+(am?24:34)+6,[{title:'Warm up · 12 min',rows:W},{title:'Main set · '+(am?24:34)+' min non-stop (as long as a race)',rows:m},{title:'Finish',rows:[DROP,CD]}])}
+  if(k==='sim3'){const n=Math.max(1,2-am);return fill(12+n*10+(n-1)*3+6+5,[{title:'Warm up · 12 min',rows:W},{title:'Main set · '+n+' × 10 min hard',rows:Array.from({length:n},(_,i)=>({id:'b'+(i+1),...hard('10 min','3 min',n,i,'','hard','8'),secs:600,fields:HRF}))},{title:'Sprints · 6 × 10 s',rows:Array.from({length:6},(_,i)=>({id:'s'+(i+1),label:P('sprint '+(i+1)+' of 6, 10 s flat out from a standstill'),detail:'Then about 50 s easy.',secs:10}))},{title:'Finish',rows:[CD]}])}
+  if(k==='circ'){const R=Math.max(2,(sess.rounds||3)-am),CM=isBW()?'Bike':'Rower',FM=isBW()?'Bike':'Air bike',ST=isBW()?STNBW:STN,B=[{title:'Warm up · 8 min',rows:[{id:'w1',label:CM+': 5 min easy',detail:'Heart rate '+hr(.55,.65)+'.',secs:300},{id:'w2',label:CM+': 3 min a bit faster',detail:'Heart rate '+hr(.7,.75)+'. Set up all 8 stations before you start, then straight into round 1.',secs:180}]}];
+    for(let r=1;r<=R;r++)B.push({title:'Round '+r+' of '+R+' · 45 s each, 15 s to move',rows:ST.map((x,i)=>({id:'r'+r+'s'+(i+1),label:(i+1)+'. '+x[0]+' · 45 s',detail:r===1?x[1]+'. Effort 8–9 out of 10.':'Effort 8–9 out of 10. Don\'t drop the pace from round 1.',secs:60})).concat([{id:'r'+r+'rec',label:'90 s rest',detail:r<R?'Walk, sip water, straight back in. Every round should be as hard as round 1.':'Walk, then the last 4 minutes.',secs:90}])});
+    B.push({title:'Finish',rows:[{id:'fin',label:FM+': 4 min flat out',detail:'Effort 10 out of 10, heart rate '+hr(.92,1)+'. This is your last 2 laps: everything you have left.',secs:240,fields:[['hr','Avg HR'],['out','Metres or cals']]},DROP,CD]});return fill(8+R*9.5+4+1+5,B)}
   if(k==='z2'){const mn=sess.main||45,c=Math.ceil(mn/15),rows=[];for(let i=0;i<c;i++){const a=i*15,b=Math.min((i+1)*15,mn);rows.push({id:'c'+(i+1),label:P((b-a)+' min easy'+(c>1?' ('+(i+1)+' of '+c+')':'')),detail:'Heart rate '+H+'. You should be able to talk in full sentences. If you can\'t, slow down.',secs:(b-a)*60,fields:HRF})}return [{title:'Warm up · 5 min',rows:[W[0]]},{title:'Easy cardio · '+mn+' min',rows},MOBE]}
   if(k==='long'){const c=Math.ceil(sess.main/30),rows=[];for(let i=0;i<c;i++){rows.push({id:'c'+(i+1),label:P('30 min easy ('+(i+1)+' of '+c+')'),detail:'Heart rate '+H+'. Steady, no racing.',secs:1800,fields:HRF});if(i>=1&&i<c-1)rows.push({id:'fuel'+i,label:'Eat and drink',detail:'A handful of sweets or a gel, and a few big sips of drink.'})}return [{title:'Long easy ride · '+sess.main+' min',rows}]}
   if(k==='short'){const n=4-am;return [{title:'Warm up · 12 min',rows:W},{title:'Main set · '+n+' × 2 min hard',rows:Array.from({length:n},(_,i)=>({id:'e'+(i+1),...hard('2 min','2 min',n,i,'Sharp, not draining.'),secs:120,fields:HRF}))},{title:'Finish',rows:[CD]}]}
@@ -2003,6 +2006,16 @@ function renderWorkout(){
 }
 function tick(){const el=document.getElementById('wo-timer');if(!el)return;if(!S.tEnd){el.textContent='Ready';el.style.color='';return}const r=Math.ceil((S.tEnd-Date.now())/1000);if(r<=0){el.textContent='Go';el.style.color='var(--go)';return}el.textContent=Math.floor(r/60)+':'+String(r%60).padStart(2,'0');el.style.color=''}
 woTick=setInterval(tick,500);
+/* ---------- one session on its own page ---------- */
+document.addEventListener('click',e=>{const sm=e.target.closest&&e.target.closest('details.item>summary');if(!sm)return;const d=sm.parentElement,m=/^it-(am|pm)$/.exec(d.id||'');if(!m)return;e.preventDefault();S.sv=m[1];render();window.scrollTo(0,0)},true);
+function renderSessPage(){
+  const s=S.date,{p}=adjusted(plan(s),s),sess=p[S.sv],dn=docObj('days/'+s).done||{};
+  if(!sess){S.sv=null;return isFocus()?renderTodayFocus():renderToday()}
+  const go=sess.ex?'<button data-wo="'+sess.id+'" class="go">Start workout</button>':(blocksFor(sess)?'<button data-wo="'+sess.id+'" data-cl="1" class="go">Start session</button>':'');
+  return '<div class="row2" style="margin:0 0 12px"><a href="#today" id="sv-x" class="pill" style="text-decoration:none">‹ Back to today</a></div>'
+    +'<div class="hero"><span class="lab">'+esc(nice(s))+' · '+esc(sess.time||'')+(sess.swapFrom?' · REPLACES '+esc(sess.swapFrom.toUpperCase()):'')+'</span><div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><h2>'+esc(sess.title)+'</h2>'+(dn[S.sv]?'<span class="pill done">Done</span>':pill(sess.tier))+'</div>'+(go?'<div class="row2">'+go+'</div>':'')+'</div>'
+    +'<div class="card sv">'+sessBody(sess,s)+'</div>';
+}
 function renderTodayFocus(){
   const s=S.date,raw=plan(s),{p,adj}=adjusted(raw,s),doc='days/'+s,d=docObj(doc),prev=S.days[toS(toN(s)-1)],v=verdict(d,prev);
   const w=d.whoop||{},rec=+w.rec,sl=sleepH(w.sleep),st=+w.strain,L=dayLoad(p),dn=d.done||{};
@@ -2043,8 +2056,8 @@ function render(){
   if(needsOnboard()){$('#board').innerHTML='';$('#app').innerHTML=renderOnboard();return}
   const openIds=[...document.querySelectorAll('details.item[open]')].map(d=>d.id),closedIds=[...document.querySelectorAll('details.item:not([open])')].map(d=>d.id);
   renderBoard();
-  const v=S.view;const body=v==='today'&&S.wo?renderWorkout():v==='week'?renderWeek():v==='food'?renderFood():v==='track'?renderTrackView():v==='stats'?renderStats():(isFocus()?renderTodayFocus():renderToday());
-  $('#app').innerHTML='<div id="msg" class="banner" style="display:none"></div>'+(v==='today'&&!S.wo?injBanner()+rainBanner()+benchCard():'')+body;
+  const v=S.view;const body=v==='today'&&S.wo?renderWorkout():v==='today'&&S.sv?renderSessPage():v==='week'?renderWeek():v==='food'?renderFood():v==='track'?renderTrackView():v==='stats'?renderStats():(isFocus()?renderTodayFocus():renderToday());
+  $('#app').innerHTML='<div id="msg" class="banner" style="display:none"></div>'+(v==='today'&&!S.wo&&!S.sv?injBanner()+rainBanner()+benchCard():'')+body;
   if(S.keepOpen){openIds.forEach(id=>{const d=document.getElementById(id);if(d)d.open=true});closedIds.forEach(id=>{const d=document.getElementById(id);if(d)d.open=false})}
   S.keepOpen=true;renderMsg();drawCharts();
 }
@@ -2062,13 +2075,15 @@ document.addEventListener('change',e=>{const t=e.target;
 });
 document.addEventListener('focusout',()=>{setTimeout(()=>{if(S.dirty&&!(document.activeElement&&document.activeElement.matches&&document.activeElement.matches('#app input:not([type=checkbox]),#app textarea')))render()},50)});
 document.addEventListener('click',async e=>{const t=e.target.closest('button,a');if(!t)return;
-  const sh=n=>{S.date=toS(toN(S.date)+n);S.keepOpen=false;S.wo=null;S.orig=false;render()};
+  const sh=n=>{S.date=toS(toN(S.date)+n);S.keepOpen=false;S.wo=null;S.sv=null;S.orig=false;render()};
   if(t.id==='prev')return sh(-1);if(t.id==='next')return sh(1);
   if(t.id==='wprev')return sh(-7);if(t.id==='wnext')return sh(7);
 
   if(t.id==='lay'){e.preventDefault();S.prof.layout=isFocus()?'classic':'focus';S.wo=null;save('profile/main',true);S.keepOpen=false;render();return}
   if(t.id==='install'&&S.desk){try{await S.desk.install.request()}catch(err){}return}
   if(t.id==='orig'){e.preventDefault();S.orig=!S.orig;render();return}
+  if(t.dataset.open&&/^it-(am|pm)$/.test(t.dataset.open)){e.preventDefault();S.sv=t.dataset.open.slice(3);render();window.scrollTo(0,0);return}
+  if(t.id==='sv-x'){e.preventDefault();S.sv=null;render();window.scrollTo(0,0);return}
   if(t.dataset.open){e.preventDefault();const d=document.getElementById(t.dataset.open);if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}return}
   if(t.dataset.ql){const [k,id]=t.dataset.ql.split('|');const {p}=adjusted(plan(S.date),S.date);const x=(p[k]&&p[k].ex||[]).find(e=>e.id===id);if(x)quickLog('days/'+S.date,k+':'+id,x);render();return}
   if(t.dataset.wo){S.wo={k:t.dataset.wo,i:0,cl:!!t.dataset.cl};S.tEnd=null;if(S.wo.cl){const {p}=adjusted(plan(S.date),S.date),sess=p[S.wo.k],o=S.days[S.date]||{},flat=[];allRows(sess).forEach(b=>b.rows.forEach(r=>flat.push(r)));const f=flat.findIndex(r=>!getK(o,'cl.'+sess.id+'.'+r.id+'.done'));S.wo.i=f<0?0:f}render();window.scrollTo(0,0);return}
@@ -2106,7 +2121,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,a')
       const r=await S.sample(prompt,{modelTier:'default'});const id='r-'+Date.now();S.reviews[id]={date:todayS(),title:'In-app review · last 14 days',text:r.text,by:'in-app'};save('reviews/'+id,true);m.textContent='';render()}
     catch(err){m.textContent=err&&err.code==='rate_limited'?'Too many requests. Try again later.':'Could not get a review right now. Message Claude in chat instead.';t.disabled=false}}
 });
-function route(){const h=location.hash.slice(1);S.view=['today','week','food','track','stats'].includes(h)?h:'today';if(S.view!=='today')S.wo=null;S.keepOpen=false;render()}
+function route(){const h=location.hash.slice(1);S.view=['today','week','food','track','stats'].includes(h)?h:'today';if(S.view!=='today'){S.wo=null;S.sv=null}S.keepOpen=false;render()}
 window.addEventListener('hashchange',route);
 const ro=new ResizeObserver(()=>drawCharts());ro.observe(document.body);
 
