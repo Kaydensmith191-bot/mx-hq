@@ -173,11 +173,24 @@ document.addEventListener('change',async e=>{const t=e.target;if(!t||t.id!=='gfi
   S.gdate=$('#g-date').value||todayS();let tid=$('#g-trk').value,name;const ses=$('#g-ses').value.trim();
   if(tid&&S.tracks[tid])name=S.tracks[tid].name;else{name=$('#g-name').value.trim();if(!name){S.gerr='Pick the track, or type its name, before choosing the file.';t.value='';t.blur();render();return}tid=slug(name);if(!S.tracks[tid]){S.tracks[tid]={name,ground:'mixed',setup:{}};save('tracks/'+tid,true)}}
   S.gtrk=tid;S.gerr='';S.gbusy=true;t.blur();render();
-  try{const data=/\.fit$/i.test(file.name)?await file.arrayBuffer():await file.text();await new Promise(r=>setTimeout(r,30));
-    const P=G.prep(G.parse(file.name,data)),r=G.run(P,S.tracks[tid].timing||null),id=S.gdate+'-'+Math.random().toString(36).slice(2,7);
-    const doc={date:S.gdate,trackId:tid,track:name,file:file.name.slice(0,60),created:new Date().toISOString(),...r};if(ses)doc.ses=ses;
+  try{let fname=file.name,data;if(/\.zip$/i.test(fname)){const u=await unzipRide(await file.arrayBuffer());fname=u.name;data=u.data}else data=/\.fit$/i.test(fname)?await file.arrayBuffer():await file.text();await new Promise(r=>setTimeout(r,30));
+    const P=G.prep(G.parse(fname,data)),r=G.run(P,S.tracks[tid].timing||null),id=S.gdate+'-'+Math.random().toString(36).slice(2,7);
+    const doc={date:S.gdate,trackId:tid,track:name,file:fname.slice(0,60),created:new Date().toISOString(),...r};if(ses)doc.ses=ses;
     S.gpsx[id]=doc;save('gps/'+id,true);const tr=S.tracks[tid];let ch=false;if(!tr.timing||r.auto){tr.timing=r.gates;ch=true}
     if(!tr.geo&&r.ll&&r.ll.length){let a=0,b=0;r.ll.forEach(p=>{a+=p[0];b+=p[1]});tr.geo={lat:+(a/r.ll.length).toFixed(6),lon:+(b/r.ll.length).toFixed(6)};ch=true}if(ch)save('tracks/'+tid,true);
     S.graw={id,P};S.gsel=id;S.glap=null;S.gb=null;S.gmode=null;S.gnote='';S.pb.t=0;S.pb.on=false}
   catch(err){S.gerr=err&&err.message||'Could not read that file.'}
   S.gbusy=false;render();window.scrollTo(0,0)});
+
+/* Garmin's "Export original" downloads a .zip with the .fit inside: open it here so riders don't have to unzip on their phone */
+async function unzipRide(buf){const dv=new DataView(buf),u8=new Uint8Array(buf);let e=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0)throw new Error('That zip file looks damaged. Download it again from Garmin Connect.');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true),pick=null;
+  for(let k=0;k<n;k++){if(dv.getUint32(p,true)!==0x02014b50)break;const m=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+    const name=new TextDecoder().decode(u8.subarray(p+46,p+46+nl));if(/\.(fit|gpx|tcx)$/i.test(name)&&!pick)pick={name,m,cs,lo};p+=46+nl+xl+cl}
+  if(!pick)throw new Error('No .fit, .gpx or .tcx file inside that zip.');
+  const lh=pick.lo,start=lh+30+dv.getUint16(lh+26,true)+dv.getUint16(lh+28,true),raw=u8.slice(start,start+pick.cs);let out;
+  if(pick.m===0)out=raw.buffer;else if(pick.m===8){if(typeof DecompressionStream==='undefined')throw new Error('Your phone can\'t open zip files here. Unzip it first, then choose the .fit file.');out=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()}
+  else throw new Error('That zip uses a format the app can\'t open. Unzip it first, then choose the .fit file.');
+  return {name:pick.name.split('/').pop(),data:/\.fit$/i.test(pick.name)?out:new TextDecoder().decode(out)}}
