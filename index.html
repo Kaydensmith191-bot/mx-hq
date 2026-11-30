@@ -2,7 +2,7 @@
 <html lang="en-GB" data-skin="lab">
 <head>
 <meta charset="utf-8">
-<script>window.MXBUILD='20261130132531'</script>
+<script>window.MXBUILD='20261130133025'</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MX HQ</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -1133,7 +1133,7 @@ function renderTiming(){
     +'<label class="filebtn" for="gfile">'+(S.gbusy?'Analysing…':'Choose GPS file')+'</label><input id="gfile" class="vh" type="file" accept=".gpx,.tcx,.fit,.zip,.csv,.txt">'
     +(S.gerr?'<p style="color:var(--red);font-weight:600">'+esc(S.gerr)+'</p>':'')+'</div>';
   const how='<div class="card"><span class="lab">GETTING THE FILE</span><ul class="steps"><li><b>Garmin watch:</b> before you ride, set the watch to record every second: Settings › System › Data recording › Every second. After the ride, let it sync, then go to connect.garmin.com on a computer (or your phone browser in desktop mode), open the ride, tap the gear icon › Export original. Choose that .zip file here: no need to unzip it. Export GPX works too.</li><li><b>Polar watch:</b> easiest is Connect Polar above. Or on flow.polar.com open the session and export it as TCX or GPX. Record in a sport profile with GPS on its highest accuracy setting.</li><li><b>GPS on the bike</b> (RaceBox, AiM, VBOX, phone app): export CSV, GPX or FIT.</li><li><b>Accuracy:</b> watch GPS (1 sample a second) gives lap and sector times to about ±0.2 s. Corner speeds and braking points need 10 Hz or more from a unit mounted on the bike.</li></ul></div>';
-  return '<div class="grid"><div>'+polarCard()+imp+'</div><div>'+gSessList(gsess(),'GPS SESSIONS')+how+'</div></div>';
+  return '<div class="grid"><div>'+(showPolarCard()?polarCard():'')+(showGarmin()?garminCard():'')+imp+'</div><div>'+gSessList(gsess(),'GPS SESSIONS')+how+'</div></div>';
 }
 function gChart(d,sel,cmp){const best=cmp||d.laps[d.best],a=best.v5||[];if(a.length<3)return '';const b=sel!==best&&sel.v5?sel.v5:null,W=640,H=210,pl=40,pb=24,n=a.length,mx=Math.max(...a,...(b||[]))*1.08;
   const X=i=>pl+(W-pl-8)*i/(n-1),Y=v=>(H-pb)-(H-pb-8)*v/mx,path=arr=>arr.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');
@@ -1466,6 +1466,42 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(t.id==='wdis'){if(!S.wdis){S.wdis=true;render();return}S.wdis=false;try{await wf({action:'disconnect'})}catch(_){}wLS.set('on','0');S.whoop=null;render();return}
   if(t.id==='wcon'){t.disabled=true;try{const r=await wf({action:'start',returnUrl:location.href.split('#')[0].split('?')[0]});location.href=r.url}catch(err){S.whoop.msg=WMSG[err.message]||err.message;t.disabled=false;render()}return}});
 (()=>{try{const q=new URLSearchParams(location.search),p=q.get('whoop');if(p){S.ssub='profile';S.whoop=null;S.whoopMsgOnce=p==='ok'?'WHOOP connected. Your last 30 days are in.':'WHOOP connection didn\'t finish ('+p+'). Try Connect WHOOP again.';if(p==='ok'){wLS.set('on','1');wLS.set('last',String(Date.now()))}history.replaceState(null,'',location.pathname+'#stats')}}catch(e){}})();
+
+/* ---------- Garmin rides through intervals.icu (Garmin isn't approving new apps, intervals.icu already is one) ---------- */
+async function gmf(body){const {data,error}=await window.MXSB.functions.invoke('garmin',{body});if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch(_){}throw new Error(m)}return data}
+const GMSG={icu_auth:'That API key didn\'t work. Copy it again from intervals.icu › Settings › Developer settings.',icu_athlete:'Athlete ID not found. It starts with an i, like i123456.',bad_key:'Paste your intervals.icu API key.',not_connected:'Garmin isn\'t connected yet.',no_file:'intervals.icu doesn\'t have the GPS file for that ride. Export it from Garmin Connect instead (steps below).',not_signed_in:'Sign in again.'};
+const gmErr=e=>GMSG[e.message]||('Could not reach intervals.icu: '+e.message);
+const showGarmin=()=>{const d=devs();return !d||d.has('garmin')||!!(S.garmin&&S.garmin.connected)};
+const showPolarCard=()=>{const d=devs();return !d||d.has('polar')||!!(S.polar&&S.polar.connected)};
+async function garminStatus(){S.garmin={loading:true};try{const r=await gmf({action:'status'});S.garmin={connected:r.connected,name:r.name,athlete:r.athlete}}catch(e){S.garmin={err:gmErr(e)}}render()}
+function garminCard(){if(!window.MXSB)return '';if(!S.garmin){setTimeout(garminStatus,0);S.garmin={loading:true}}const g=S.garmin;let b='';
+  const imported=new Set(Object.values(S.gpsx).map(d=>d&&d.garminId).filter(Boolean)),trkName=S.gtrk&&S.tracks[S.gtrk]?S.tracks[S.gtrk].name:(S.gname||'');
+  if(g.loading)b='<p class="mut">Checking Garmin…</p>';
+  else if(g.err)b='<p style="color:var(--red);font-weight:600">'+esc(g.err)+'</p><button class="ghost" id="gmstat">Try again</button>';
+  else if(!g.connected)b='<p class="mut" style="margin-top:0">Garmin rides come in through <b>intervals.icu</b>, a free training site that Garmin already sends rides to. Set it up once (about 5 minutes):</p>'
+    +'<ol class="steps"><li>Go to <a href="https://intervals.icu" target="_blank" rel="noopener">intervals.icu</a> and make a free account.</li><li>In intervals.icu: <b>Settings › Connections › Garmin Connect › Connect</b>, sign in to Garmin and allow everything. Make sure <b>Download activities</b> is ticked.</li><li>Still in Settings, scroll down to <b>Developer settings</b>. Copy your <b>Athlete ID</b> (starts with i) and tap to get an <b>API key</b>, then copy that too.</li><li>Paste both here and tap Connect Garmin.</li></ol>'
+    +'<div class="fields"><div><label for="icuAth">Athlete ID</label><input id="icuAth" placeholder="i123456" autocomplete="off" value="'+esc(S.icuAth||'')+'"></div><div><label for="icuKey">API key</label><input id="icuKey" placeholder="Paste API key" autocomplete="off" value="'+esc(S.icuKey||'')+'"></div></div>'
+    +'<button id="gmcon"'+(g.busy?' disabled':'')+'>'+(g.busy?'Checking…':'Connect Garmin')+'</button>'
+    +'<p class="mut" style="font-size:13px;margin:10px 0 0"><b>Watch setting, or your laps won\'t time properly:</b> on the watch, Settings › System › Data recording › <b>Every second</b>.</p>';
+  else{b='<p class="mut" style="margin-top:0">Connected'+(g.name?' as <b>'+esc(g.name)+'</b>':'')+'. After a ride, sync your watch to the Garmin Connect app, wait a minute, then check here.</p><div class="row2"><button id="gmlist">'+(g.busy?'Checking…':'Check for new rides')+'</button><button class="ghost" id="gmdis">'+(S.gmdisAsk?'Tap again to disconnect':'Disconnect')+'</button></div>';
+    if(g.acts){const A=g.acts.slice().sort((a,b)=>String(b.start).localeCompare(String(a.start)));
+      b+='<p class="mut" style="font-size:13px">'+(trkName?'Imports go to <b>'+esc(trkName)+'</b>. Change it in Import a session below.':'Pick the track in Import a session below, then tap Import.')+'</p>';
+      b+=A.length?A.map(a=>{const done=imported.has(a.id),mins=a.duration?Math.round(a.duration/60):null;
+        return '<div class="chk" style="grid-template-columns:minmax(0,1fr) auto"><span><b>'+esc(nice(String(a.start).slice(0,10)))+' · '+esc(String(a.start).slice(11,16))+'</b><br><small class="mut">'+esc(a.name||String(a.sport||'').replace(/([a-z])([A-Z])/g,'$1 $2'))+(mins?' · '+mins+' min':'')+(a.distance?' · '+(a.distance/1000).toFixed(1)+' km':'')+'</small></span>'
+          +(done?'<small style="color:var(--go);font-weight:700">Imported</small>':a.strava?'<small class="mut">from Strava: not shared</small>':a.route?'<button data-gmimp="'+esc(a.id)+'" data-gmdate="'+esc(String(a.start).slice(0,10))+'">'+(g.imp===a.id?'Importing…':'Import')+'</button>':'<small class="mut">no GPS</small>')+'</div>'}).join('')
+        :'<p class="mut">No rides in the last 45 days. Check intervals.icu shows your ride: if not, its Garmin link isn\'t sending yet (Settings › Connections).</p>'}}
+  return '<div class="card"><span class="lab">GARMIN · VIA INTERVALS.ICU</span>'+b+(g.msg?'<p style="color:var(--amb);font-weight:600">'+esc(g.msg)+'</p>':'')+'</div>'}
+document.addEventListener('input',e=>{const t=e.target;if(!t)return;if(t.id==='icuAth')S.icuAth=t.value;else if(t.id==='icuKey')S.icuKey=t.value});
+document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('#gmstat,#gmcon,#gmlist,#gmdis,[data-gmimp]');if(!t)return;const g=S.garmin||(S.garmin={});
+  if(t.id==='gmstat'){garminStatus();return}
+  if(t.id==='gmcon'){g.busy=true;g.msg='';render();try{const r=await gmf({action:'connect',athlete:S.icuAth||'',key:S.icuKey||''});S.icuKey='';S.garmin={connected:true,name:r.name,athlete:r.athlete,msg:'Garmin connected. Tap Check for new rides.'}}catch(err){g.busy=false;g.msg=gmErr(err)}render();return}
+  if(t.id==='gmdis'){if(!S.gmdisAsk){S.gmdisAsk=true;render();return}S.gmdisAsk=false;try{await gmf({action:'disconnect'})}catch(_){}S.garmin=null;render();return}
+  if(t.id==='gmlist'){g.busy=true;g.msg='';render();try{const r=await gmf({action:'list'});g.acts=r.activities||[]}catch(err){g.msg=gmErr(err)}g.busy=false;render();return}
+  if(t.dataset.gmimp){const id=t.dataset.gmimp;g.imp=id;g.msg='';render();
+    try{const r=await gmf({action:'file',id}),bin=atob(r.data);let data;if(r.ext==='fit'){const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);data=u.buffer}else data=new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0)));
+      gImportData('garmin.'+r.ext,data,t.dataset.gmdate||todayS(),{garminId:id});window.scrollTo(0,0)}
+    catch(err){g.msg=err.message in GMSG?GMSG[err.message]:err.message}g.imp=null;render();return}
+});
 
 /* ---------- wearables: what each rider wears decides where recovery, sleep and strain come from ---------- */
 const DEVICES=[['whoop','WHOOP','Syncs on its own'],['polar','Polar','Syncs on its own'],['garmin','Garmin','2 numbers each morning'],['apple','Apple Watch','2 numbers each morning'],['none','Nothing','How-you-feel check-in']];
@@ -1820,7 +1856,7 @@ function trackDays(){
     h+='<div class="card"><span class="lab">BIKE SETUP USED TODAY</span>'+(cur.setupTips&&cur.setupTips.length?'<div class="ex"><b>Starting points</b><ul class="steps">'+cur.setupTips.map(y=>'<li>'+esc(y)+'</li>').join('')+'</ul></div>':'')+setupForm(doc,'setup.')+'<div class="fields" style="margin-top:8px">'+fld(doc,'cond','Conditions',{text:true})+fld(doc,'rating','Setup worked? 1–5')+'</div><div class="row2">'+(cur.trackId?'<button id="savebase" data-id="'+esc(cur.id)+'">Save as base setup</button>':'')+'<button class="'+(S.del===cur.id?'warn':'ghost')+'" id="deltd" data-id="'+esc(cur.id)+'">'+(S.del===cur.id?'Tap again to delete':'Delete track day')+'</button></div></div>';
   }
   const opts=Object.entries(S.tracks).filter(([k,t])=>t&&t.name).sort((a,b)=>a[1].name.localeCompare(b[1].name));
-  const side='<div class="card"><span class="lab">TRACK DAYS</span>'+(list.length?list.map(t=>{const b=bestOf(t);return '<div class="chk" style="grid-template-columns:minmax(0,1fr) auto"><a href="#track" data-go="'+esc(t.id)+'"><b>'+esc(nice(t.date))+'</b> · '+esc(t.track||'Track')+'</a><small>'+(b?'best '+fmtT(b):esc(TT[t.type]||''))+'</small></div>'}).join(''):'<p class="empty">No track days yet.</p>')+'</div><div class="card"><span class="lab">NEW TRACK DAY</span><p class="mut" style="margin-top:0">Or message Claude the track, the ground, how many sessions and how long.</p><div class="fields"><div><label for="nt-date">Date</label><input id="nt-date" type="date" value="'+esc(S.newDate||S.date)+'"></div><div><label for="nt-trk">Track</label><select id="nt-trk"><option value="">+ New track</option>'+opts.map(([k,t])=>'<option value="'+esc(k)+'">'+esc(t.name)+'</option>').join('')+'</select></div><div><label for="nt-name">New track name</label><input id="nt-name" placeholder="Track name"></div><div><label for="nt-type">Ground</label><select id="nt-type">'+Object.entries(TT).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></div><div><label for="nt-n">Sessions</label><input id="nt-n" inputmode="numeric" value="4"></div><div><label for="nt-len">Mins each</label><input id="nt-len" inputmode="numeric" value="20"></div></div><div class="row2"><button id="nt-add">Create plan + log</button></div></div>';
+  const side='<div class="card"><span class="lab">TRACK DAYS</span>'+(list.length?list.map(t=>{const b=bestOf(t);return '<div class="chk" style="grid-template-columns:minmax(0,1fr) auto"><a href="#track" data-go="'+esc(t.id)+'"><b>'+esc(nice(t.date))+'</b> · '+esc(t.track||'Track')+'</a><small>'+(b?'best '+fmtT(b):esc(TT[t.type]||''))+'</small></div>'}).join(''):'<p class="empty">No track days yet.</p>')+'</div><div class="card"><span class="lab">NEW TRACK DAY</span><p class="mut" style="margin-top:0">Pick the track, the ground and how many sessions you\'ll ride.</p><div class="fields"><div><label for="nt-date">Date</label><input id="nt-date" type="date" value="'+esc(S.newDate||S.date)+'"></div><div><label for="nt-trk">Track</label><select id="nt-trk"><option value="">+ New track</option>'+opts.map(([k,t])=>'<option value="'+esc(k)+'">'+esc(t.name)+'</option>').join('')+'</select></div><div><label for="nt-name">New track name</label><input id="nt-name" placeholder="Track name"></div><div><label for="nt-type">Ground</label><select id="nt-type">'+Object.entries(TT).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></div><div><label for="nt-n">Sessions</label><input id="nt-n" inputmode="numeric" value="4"></div><div><label for="nt-len">Mins each</label><input id="nt-len" inputmode="numeric" value="20"></div></div><div class="row2"><button id="nt-add">Create plan + log</button></div></div>';
   return cur?'<div class="grid"><div>'+h+'</div><div>'+side+'</div></div>':side;
 }
 function trackLib(){
