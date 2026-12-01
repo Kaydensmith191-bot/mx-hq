@@ -65,3 +65,26 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   if(t.id==='agreeTick'){S.agreeTick=!S.agreeTick;render();return}
   if(t.id==='agreeOut'){window.MXsignOut&&window.MXsignOut();return}
   if(t.id==='agreeGo'&&S.agreeTick){S.prof=S.prof||{};S.prof.agreed=new Date().toISOString();save('profile/main',true);render();window.scrollTo(0,0)}});
+
+/* ---------- delete account (App Store rule: riders must be able to delete their account in the app) ---------- */
+function delAcct(){
+  const D=S.del||{};
+  if(!D.open)return '<p style="margin:14px 0 0"><button type="button" class="ghost" id="delOpen" style="color:var(--red,#ff5a4f);border-color:currentColor">Delete my account</button></p>';
+  return '<div style="margin-top:14px;padding:14px;border:1px solid var(--red,#ff5a4f)"><b>Delete your account?</b><p class="mut" style="margin:6px 0 10px">This permanently deletes your login, your plan, every check-in, meal, lap session and test result, and disconnects Whoop, Polar and intervals.icu. It can\'t be undone.</p>'
+    +'<label for="delTxt">Type DELETE to confirm</label><input id="delTxt" autocomplete="off" autocapitalize="characters" value="'+esc(D.txt||'')+'">'
+    +(D.err?'<p style="color:var(--red,#ff5a4f);font-weight:600;margin:8px 0 0">'+esc(D.err)+'</p>':'')
+    +'<div class="row2" style="margin-top:10px"><button type="button" class="ghost" id="delCancel">Keep my account</button><button type="button" id="delGo"'+(D.busy?' disabled':'')+' style="background:var(--red,#ff5a4f);border-color:var(--red,#ff5a4f)">'+(D.busy?'Deleting…':'Delete for good')+'</button></div></div>';
+}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='delTxt'){S.del=S.del||{};S.del.txt=e.target.value}});
+document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('#delOpen,#delCancel,#delGo');if(!t)return;e.preventDefault();
+  if(t.id==='delOpen'){S.del={open:true};render();return}
+  if(t.id==='delCancel'){S.del=null;render();return}
+  const D=S.del||{};if(String(D.txt||'').trim().toUpperCase()!=='DELETE'){D.err='Type DELETE in the box first.';render();return}
+  if(!window.MXSB){D.err='Not signed in. Close the app, open it again and sign in first.';render();return}
+  D.busy=true;D.err='';render();
+  try{const {data,error}=await window.MXSB.functions.invoke('account',{body:{action:'delete',confirm:'DELETE'}});
+    if(error||!data||!data.ok){let m=error?error.message:'unknown';try{const j=await error.context.json();m=j.error||m}catch(_){}throw new Error(m)}
+    try{localStorage.clear()}catch(_){}try{await window.MXSB.auth.signOut()}catch(_){}
+    document.body.innerHTML='<div style="font-family:inherit;padding:40px 24px;max-width:520px;margin:0 auto;color:#f5f5f6"><h2>Account deleted</h2><p>Everything has been removed. Thanks for training with MX HQ.</p></div>';
+  }catch(err){D.busy=false;D.err='Couldn\'t delete it ('+err.message+'). Check your signal and try again.';render()}
+});
