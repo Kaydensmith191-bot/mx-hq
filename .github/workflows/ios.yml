@@ -1,0 +1,30 @@
+name: iOS build
+on:
+  push:
+    branches: [main]
+    paths: ['ios-app/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+jobs:
+  simulator-build:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: ios-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Capacitor
+        run: npm install @capacitor/core@latest @capacitor/cli@latest @capacitor/ios@latest
+      - name: Create the iOS project
+        run: |
+          npx cap add ios
+          npx cap sync ios
+          ls ios/App
+      - name: Build for the iPhone simulator (no signing yet)
+        run: |
+          set -o pipefail
+          cd ios/App
+          if [ -d App.xcworkspace ]; then TARGET="-workspace App.xcworkspace"; else TARGET="-project App.xcodeproj"; fi
+          xcodebuild $TARGET -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build | tail -40

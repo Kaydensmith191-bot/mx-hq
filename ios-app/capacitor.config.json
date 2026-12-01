@@ -1,0 +1,14 @@
+{
+  "appId": "com.kaydensmith.mxhq",
+  "appName": "MX HQ",
+  "webDir": "www",
+  "server": {
+    "url": "https://kaydensmith191-bot.github.io/mx-hq/",
+    "cleartext": false
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0f1012",
+    "scheme": "MX HQ"
+  }
+}

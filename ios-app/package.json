@@ -1,0 +1,7 @@
+{
+  "name": "mx-hq-ios",
+  "private": true,
+  "version": "1.0.0",
+  "description": "MX HQ iPhone app shell (Capacitor). Loads the live app and adds native features.",
+  "scripts": {}
+}
